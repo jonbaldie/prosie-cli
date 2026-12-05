@@ -14,7 +14,7 @@ Go built the CLI with `GOFLAGS=-mod=readonly` and no external dependencies. The 
 
 ### Group books in a series and record lore
 
-A writer needs to group books, keep shared notes, and remove entries. Series create, show, list, attach, detach, update, and delete all worked. Codex create, list, show, update, and delete worked. No-flag `series update` and `codex update` exited 1 with empty stdout, which matches the repair for [#137](https://github.com/jonbaldie/prosie-cli/issues/137). Negative `--order` exited 1, which matches [#136](https://github.com/jonbaldie/prosie-cli/issues/136). Bad series and book IDs exited 1. Re-attach and detach of a non-member exited 0.
+A writer needs to group books, keep shared notes, and remove entries. Series create, show, list, attach, detach, and update worked. Codex create, list, show, and update worked. Deletes in the main run were cancelled by empty standard input, so objects remained. A follow-up [check](evidence/2026-12-05/verify-deletes.py) with `--yes` then confirmed removal: `codex show` and `series show` exited 1 after delete ([transcript](evidence/2026-12-05/verify-deletes-transcript.txt)). No-flag `series update` and `codex update` exited 1 with empty stdout, which matches the repair for [#137](https://github.com/jonbaldie/prosie-cli/issues/137). Negative `--order` exited 1, which matches [#136](https://github.com/jonbaldie/prosie-cli/issues/136). Bad series and book IDs exited 1. Re-attach and detach of a non-member exited 0.
 
 ### Change LLM provider and keys
 

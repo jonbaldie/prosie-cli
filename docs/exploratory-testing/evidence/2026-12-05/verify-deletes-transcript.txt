@@ -1,0 +1,28 @@
+Follow-up: confirm series/codex deletes actually remove objects.
+$ prosie auth login --token fixture-token --json  exit=0
+stdout='{\n  "status": "authenticated",\n  "api_url": "http://127.0.0.1:64903",\n  "user": {\n    "id": 7,\n    "name": "Ada Writer",\n    "email": "ada@example.com"\n  },\n  "scopes": [\n    "read",\n    "write",\n    "generate"\n  ]\n}\n'
+stderr=''
+$ prosie book create --title 'Delete Book' --json  exit=0
+stdout='{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 101,\n  "title": "Delete Book",\n  "word_count": 0,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00",\n  "chapters": [\n    {\n      "id": 102,\n      "story_id": 101,\n      "order": 0,\n      "name": "Chapter 1",\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ]\n}\n'
+stderr=''
+$ prosie series create --title 'Delete Series' --json  exit=0
+stdout='{\n  "id": 103,\n  "name": "Delete Series",\n  "title": "Delete Series",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+$ prosie codex create 101 --name 'Gone Key' --details Removed. --json  exit=0
+stdout='{\n  "id": 104,\n  "story_id": 101,\n  "category": "lore",\n  "type": "lore",\n  "name": "Gone Key",\n  "content": "Removed.",\n  "details": "Removed.",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+$ prosie codex delete 104 --yes --json  exit=0
+stdout='{\n  "deleted": true,\n  "id": 104\n}\n'
+stderr=''
+$ prosie codex show 104 --json  exit=1
+stdout=''
+stderr='error fetching codex entry: API error (404): Not Found\n'
+codex entry gone after --yes delete: OK
+$ prosie series delete 103 --yes --json  exit=0
+stdout='{\n  "deleted": true,\n  "id": 103\n}\n'
+stderr=''
+$ prosie series show 103 --json  exit=1
+stdout=''
+stderr='error fetching series: API error (404): Not Found\n'
+series gone after --yes delete: OK
+DONE-ALL
