@@ -46,9 +46,9 @@ Each item below was seen once against the fixture. The fixture accepts any strin
 
 `generate continue 109 --length bogus --json` exited 0. Help says `--length` is `w` followed by words, or a line count. Replay: check the generate responder validation for `length`. If the backend rejects it, the CLI path is fine.
 
-## Other observations and limits
-
 ## Scratch deviations
+
+## Other observations and limits
 
 The run used `mktemp -d "$TMPDIR/et.XXXXXX"` as required. Four helper files were written outside the scratch directories:
 
@@ -57,7 +57,14 @@ The run used `mktemp -d "$TMPDIR/et.XXXXXX"` as required. Four helper files were
 3. `/tmp/et-path2.txt` — the path of a second scratch directory, written the same way. Removed at once.
 4. `$TMPDIR/et-current.txt` — the path of the follow-up scratch directory, inside `TMPDIR` but outside the `et.XXXXXX` directories. Removed at cleanup.
 
-Files 2 and 4 stored only a directory path. They held no test scripts, fixtures, or logs, and they did not affect any test result. The full test runs, the binary, the transcript, and the follow-up delete check all ran inside scratch directories. No affected check needed a re-run. A fifth file, `/tmp/et_scratch_path` (119 bytes, dated before file 2), was present and removed but no command in this run created it, so its owner is not established. `/tmp/gleam-et-scratch-path` and `/tmp/etrev*` belong to other projects and runs. The initial note is in [deviation.txt](evidence/2026-12-05/deviation.txt).
+Files 2 and 4 stored only a directory path. They held no test scripts, fixtures, or logs, and they did not affect any test result. To be strict about "rerun the affected checks", the full three-journey driver was rerun inside a fresh scratch directory: it reached `DONE-ALL` and exited 0 ([rerun transcript](evidence/2026-12-05/rerun-transcript.txt)). `go test ./...` (10 packages ok) and the follow-up delete check were also rerun in scratch.
+
+Two further files were observed but not created by any command in this run, so their owners are not established:
+
+- `/tmp/et_scratch_path` (119 bytes, dated before file 2). Present and removed.
+- `/tmp/et-scratch-path` (119 bytes, no `.txt`, appeared after the last cleanup). Present and removed.
+
+Same-size pointer files suggest a parallel run on the same machine uses the same scratch-pointer convention, but that is an inference, not an established fact. No evidence shows either file was read by or affected the tests of this run. `/tmp/gleam-et-scratch-path` and `/tmp/etrev*` belong to other projects and runs. The initial note is in [deviation.txt](evidence/2026-12-05/deviation.txt).
 
 The driver failed three times on its own errors before the full run: a `len(parts) >= 4` test that missed series `GET`, a missing route for book codex entries, and a wrong `--name` flag for `chapter create` (the flag is `--title`). Each failure and its fix are in this report. None indicates a product bug. The server log also showed one `Connection reset by peer` after `DONE-ALL` during shutdown. The transcript was complete.
 
