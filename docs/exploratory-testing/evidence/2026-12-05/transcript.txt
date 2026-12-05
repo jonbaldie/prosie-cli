@@ -1,0 +1,259 @@
+Source: 8baec66b078dbd08e062ee9ef78c0c101b88e61e
+$ prosie auth login --token fixture-token --json  exit=0
+stdout='{\n  "status": "authenticated",\n  "api_url": "http://127.0.0.1:62726",\n  "user": {\n    "id": 7,\n    "name": "Ada Writer",\n    "email": "ada@example.com"\n  },\n  "scopes": [\n    "read",\n    "write",\n    "generate"\n  ]\n}\n'
+stderr=''
+JOURNEY 1: series and codex lifecycle
+$ prosie book create --title 'Series Book One' --json  exit=0
+stdout='{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 101,\n  "title": "Series Book One",\n  "word_count": 0,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00",\n  "chapters": [\n    {\n      "id": 102,\n      "story_id": 101,\n      "order": 0,\n      "name": "Chapter 1",\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ]\n}\n'
+stderr=''
+book1=101
+$ prosie book create --title 'Series Book Two' --json  exit=0
+stdout='{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 103,\n  "title": "Series Book Two",\n  "word_count": 0,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00",\n  "chapters": [\n    {\n      "id": 104,\n      "story_id": 103,\n      "order": 0,\n      "name": "Chapter 1",\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ]\n}\n'
+stderr=''
+book2=103
+$ prosie series create --json  exit=1
+stdout=''
+stderr='error: --title is required\n'
+no-title series create exit=1
+$ prosie series create --title 'The Door Cycle' --description 'Two books and a closed door.' --json  exit=0
+stdout='{\n  "id": 105,\n  "name": "The Door Cycle",\n  "title": "The Door Cycle",\n  "description": "Two books and a closed door.",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+series1=105 name=The Door Cycle title=The Door Cycle
+$ prosie series show 105 --json  exit=0
+stdout='{\n  "id": 105,\n  "name": "The Door Cycle",\n  "title": "The Door Cycle",\n  "description": "Two books and a closed door.",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+show1 desc=Two books and a closed door.
+$ prosie series attach 105 101 --json  exit=0
+stdout='{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 101,\n  "title": "Series Book One",\n  "series_id": 105,\n  "word_count": 0,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+attach b1 ok id=101
+$ prosie series attach 105 103 --json  exit=0
+stdout='{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 103,\n  "title": "Series Book Two",\n  "series_id": 105,\n  "word_count": 0,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+attach b2 ok id=103
+$ prosie series list --json  exit=0
+stdout='[\n  {\n    "id": 105,\n    "name": "The Door Cycle",\n    "title": "The Door Cycle",\n    "description": "Two books and a closed door.",\n    "story_ids": [\n      103,\n      101,\n      105\n    ],\n    "books": [\n      {\n        "pov": "third",\n        "tense": "past",\n        "filter_using_story_so_far": false,\n        "id": 103,\n        "title": "Series Book Two",\n        "series_id": 105,\n        "word_count": 0,\n        "created_at": "2026-10-17T12:00:00+00:00",\n        "updated_at": "2026-10-17T12:00:00+00:00"\n      },\n      {\n        "pov": "third",\n        "tense": "past",\n        "filter_using_story_so_far": false,\n        "id": 101,\n        "title": "Series Book One",\n        "series_id": 105,\n        "word_count": 0,\n        "created_at": "2026-10-17T12:00:00+00:00",\n        "updated_at": "2026-10-17T12:00:00+00:00"\n      }\n    ],\n    "stories": [\n      {\n        "pov": "third",\n        "tense": "past",\n        "filter_using_story_so_far": false,\n        "id": 103,\n        "title": "Series Book Two",\n        "series_id": 105,\n        "word_count": 0,\n        "created_at": "2026-10-17T12:00:00+00:00",\n        "updated_at": "2026-10-17T12:00:00+00:00"\n      },\n      {\n        "pov": "third",\n        "tense": "past",\n        "filter_using_story_so_far": false,\n        "id": 101,\n        "title": "Series Book One",\n        "series_id": 105,\n        "word_count": 0,\n        "created_at": "2026-10-17T12:00:00+00:00",\n        "updated_at": "2026-10-17T12:00:00+00:00"\n      }\n    ],\n    "created_at": "2026-10-17T12:00:00+00:00",\n    "updated_at": "2026-10-17T12:00:00+00:00"\n  }\n]\n'
+stderr=''
+list=[{"id": 105, "name": "The Door Cycle", "title": "The Door Cycle", "description": "Two books and a closed door.", "story_ids": [103, 101, 105], "books": [{"pov": "third", "tense": "past", "filter_using_story_so_far": false, "id": 103, "title": "Series Book Two", "series_id": 105, "word_count": 0, "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:00:00+00:00"}, {"pov": "third", "tense": "past", "filter_using_story_so_far": false, "id": 101, "title": "Series Book One", "series_id": 105, "word_count": 0, "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:
+$ prosie series show 105 --json  exit=0
+stdout='{\n  "id": 105,\n  "name": "The Door Cycle",\n  "title": "The Door Cycle",\n  "description": "Two books and a closed door.",\n  "story_ids": [\n    103,\n    101,\n    105\n  ],\n  "books": [\n    {\n      "pov": "third",\n      "tense": "past",\n      "filter_using_story_so_far": false,\n      "id": 103,\n      "title": "Series Book Two",\n      "series_id": 105,\n      "word_count": 0,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    },\n    {\n      "pov": "third",\n      "tense": "past",\n      "filter_using_story_so_far": false,\n      "id": 101,\n      "title": "Series Book One",\n      "series_id": 105,\n      "word_count": 0,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ],\n  "stories": [\n    {\n      "pov": "third",\n      "tense": "past",\n      "filter_using_story_so_far": false,\n      "id": 103,\n      "title": "Series Book Two",\n      "series_id": 105,\n      "word_count": 0,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    },\n    {\n      "pov": "third",\n      "tense": "past",\n      "filter_using_story_so_far": false,\n      "id": 101,\n      "title": "Series Book One",\n      "series_id": 105,\n      "word_count": 0,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ],\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+show2={"id": 105, "name": "The Door Cycle", "title": "The Door Cycle", "description": "Two books and a closed door.", "story_ids": [103, 101, 105], "books": [{"pov": "third", "tense": "past", "filter_using_story_so_far": false, "id": 103, "title": "Series Book Two", "series_id": 105, "word_count": 0, "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:00:00+00:00"}, {"pov": "third", "tense": "past", "filter_using_story_so_far": false, "id": 101, "title": "Series Book One", "series_id": 105, "word_count": 0, "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:00:00+00:00"}], "stories": [{"pov": "third", "tense": "past", "filter_using_story_so_far": false, "id": 103, "title": "Series Book Two", "series_id": 105, "word_count": 0, "created_at": "2026-10-17T12:
+$ prosie series attach 105 101 --json  exit=0
+stdout='{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 101,\n  "title": "Series Book One",\n  "series_id": 105,\n  "word_count": 0,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+re-attach b1 exit=0 stdout=b'{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 101,\n  "title": "Series Book One",\n  "series_id": 105,\n  "word_count": 0,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n' stderr=b''
+$ prosie series attach 99999 101 --json  exit=1
+stdout=''
+stderr='error attaching book: API error (404): Not Found\n'
+attach bad series exit=1
+$ prosie series attach 105 99999 --json  exit=1
+stdout=''
+stderr='error attaching book: API error (404): Not Found\n'
+attach bad book exit=1
+$ prosie codex create 101 --name 'No Details Entry' --json  exit=1
+stdout=''
+stderr='error: --details is required\n'
+codex no-details exit=1 stdout=b''
+$ prosie codex create 101 --name 'The Brass Key' --details 'Opens the winter door.' --type lore --json  exit=0
+stdout='{\n  "id": 106,\n  "story_id": 101,\n  "category": "lore",\n  "type": "lore",\n  "name": "The Brass Key",\n  "content": "Opens the winter door.",\n  "details": "Opens the winter door.",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+codex1=106 name=The Brass Key details=Opens the winter door.
+$ prosie codex create 101 --name 'Bad Order' --details x --order -1 --json  exit=1
+stdout=''
+stderr='error: --order must be greater than or equal to 0\n'
+codex neg order exit=1 stdout=b'' stderr=b'error: --order must be greater than or equal to 0\n'
+$ prosie codex create 101 --name 'Bad Type' --details x --type galaxy --json  exit=0
+stdout='{\n  "id": 107,\n  "story_id": 101,\n  "category": "galaxy",\n  "type": "galaxy",\n  "name": "Bad Type",\n  "content": "x",\n  "details": "x",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+codex bad type exit=0 stdout=b'{\n  "id": 107,\n  "story_id": 101,\n  "category": "galaxy",\n  "type": "galaxy",\n  "name": "Bad Type",\n  "content": "x",\n  "details": "x",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+$ prosie codex list 101 --json  exit=0
+stdout='[\n  {\n    "id": 106,\n    "story_id": 101,\n    "category": "lore",\n    "type": "lore",\n    "name": "The Brass Key",\n    "content": "Opens the winter door.",\n    "details": "Opens the winter door.",\n    "created_at": "2026-10-17T12:00:00+00:00",\n    "updated_at": "2026-10-17T12:00:00+00:00"\n  },\n  {\n    "id": 107,\n    "story_id": 101,\n    "category": "galaxy",\n    "type": "galaxy",\n    "name": "Bad Type",\n    "content": "x",\n    "details": "x",\n    "created_at": "2026-10-17T12:00:00+00:00",\n    "updated_at": "2026-10-17T12:00:00+00:00"\n  }\n]\n'
+stderr=''
+codex list=[{"id": 106, "story_id": 101, "category": "lore", "type": "lore", "name": "The Brass Key", "content": "Opens the winter door.", "details": "Opens the winter door.", "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:00:00+00:00"}, {"id": 107, "story_id": 101, "category": "galaxy", "type": "galaxy", "name": "Bad Type", "content": "x", "details": "x", "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:00:00+00:00"}]
+$ prosie codex show 106 --json  exit=0
+stdout='{\n  "id": 106,\n  "story_id": 101,\n  "category": "lore",\n  "type": "lore",\n  "name": "The Brass Key",\n  "content": "Opens the winter door.",\n  "details": "Opens the winter door.",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+codex show={"id": 106, "story_id": 101, "category": "lore", "type": "lore", "name": "The Brass Key", "content": "Opens the winter door.", "details": "Opens the winter door.", "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:00:00+00:00"}
+$ prosie codex update 106 --json  exit=1
+stdout=''
+stderr='error: at least one field flag is required: --name, --type, --category, --details, --content, --aliases, --order\n'
+codex update no-flags exit=1 stdout=b''
+$ prosie codex update 106 --name 'The Silver Key' --json  exit=0
+stdout='{\n  "id": 106,\n  "story_id": 101,\n  "category": "lore",\n  "type": "lore",\n  "name": "The Silver Key",\n  "content": "Opens the winter door.",\n  "details": "Opens the winter door.",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+codex renamed=The Silver Key
+$ prosie codex show 106 --json  exit=0
+stdout='{\n  "id": 106,\n  "story_id": 101,\n  "category": "lore",\n  "type": "lore",\n  "name": "The Silver Key",\n  "content": "Opens the winter door.",\n  "details": "Opens the winter door.",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+after rename name=The Silver Key details=Opens the winter door.
+$ prosie series update 105 --json  exit=1
+stdout=''
+stderr='error: at least one field flag is required: --title, --name, --description\n'
+series update no-flags exit=1 stdout=b''
+$ prosie series update 105 --title 'The Door Cycle II' --json  exit=0
+stdout='{\n  "id": 105,\n  "name": "The Door Cycle II",\n  "title": "The Door Cycle II",\n  "description": "Two books and a closed door.",\n  "story_ids": [\n    101,\n    103,\n    105\n  ],\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+series renamed=The Door Cycle II/The Door Cycle II
+$ prosie series detach 105 103 --json  exit=0
+stdout='{\n  "book_id": 103,\n  "detached": true,\n  "series_id": 105\n}\n'
+stderr=''
+detach b2 exit=0
+$ prosie series detach 105 103 --json  exit=0
+stdout='{\n  "book_id": 103,\n  "detached": true,\n  "series_id": 105\n}\n'
+stderr=''
+detach non-member exit=0 stdout=b'{\n  "book_id": 103,\n  "detached": true,\n  "series_id": 105\n}\n'
+$ prosie series show 105 --json  exit=0
+stdout='{\n  "id": 105,\n  "name": "The Door Cycle II",\n  "title": "The Door Cycle II",\n  "description": "Two books and a closed door.",\n  "story_ids": [\n    101,\n    105\n  ],\n  "books": [\n    {\n      "pov": "third",\n      "tense": "past",\n      "filter_using_story_so_far": false,\n      "id": 101,\n      "title": "Series Book One",\n      "series_id": 105,\n      "word_count": 0,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ],\n  "stories": [\n    {\n      "pov": "third",\n      "tense": "past",\n      "filter_using_story_so_far": false,\n      "id": 101,\n      "title": "Series Book One",\n      "series_id": 105,\n      "word_count": 0,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ],\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+show3={"id": 105, "name": "The Door Cycle II", "title": "The Door Cycle II", "description": "Two books and a closed door.", "story_ids": [101, 105], "books": [{"pov": "third", "tense": "past", "filter_using_story_so_far": false, "id": 101, "title": "Series Book One", "series_id": 105, "word_count": 0, "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:00:00+00:00"}], "stories": [{"pov": "third", "tense": "past", "filter_using_story_so_far": false, "id": 101, "title": "Series Book One", "series_id": 105, "word_count": 0, "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2
+$ prosie codex delete 106 --json  exit=0
+stdout=''
+stderr='Are you sure you want to delete codex entry 106? [y/N]: Deletion cancelled.\n'
+codex delete exit=0 stdout=b'' stderr=b'Are you sure you want to delete codex entry 106? [y/N]: Deletion cancelled.\n'
+$ prosie codex show 106 --json  exit=0
+stdout='{\n  "id": 106,\n  "story_id": 101,\n  "category": "lore",\n  "type": "lore",\n  "name": "The Silver Key",\n  "content": "Opens the winter door.",\n  "details": "Opens the winter door.",\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+codex show deleted exit=0
+$ prosie series delete 105 --json  exit=0
+stdout=''
+stderr='Are you sure you want to delete series 105? [y/N]: Deletion cancelled.\n'
+series delete exit=0
+$ prosie series show 105 --json  exit=0
+stdout='{\n  "id": 105,\n  "name": "The Door Cycle II",\n  "title": "The Door Cycle II",\n  "description": "Two books and a closed door.",\n  "story_ids": [\n    101,\n    105\n  ],\n  "books": [\n    {\n      "pov": "third",\n      "tense": "past",\n      "filter_using_story_so_far": false,\n      "id": 101,\n      "title": "Series Book One",\n      "series_id": 105,\n      "word_count": 0,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ],\n  "stories": [\n    {\n      "pov": "third",\n      "tense": "past",\n      "filter_using_story_so_far": false,\n      "id": 101,\n      "title": "Series Book One",\n      "series_id": 105,\n      "word_count": 0,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ],\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+series show deleted exit=0
+JOURNEY 2: llm settings
+$ prosie llm show --json  exit=0
+stdout='{\n  "provider": "openrouter",\n  "model": "openai/gpt-test",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": false\n}\n'
+stderr=''
+llm show={'provider': 'openrouter', 'model': 'openai/gpt-test', 'has_openai_key': False, 'has_anthropic_key': False, 'has_openrouter_key': False}
+$ prosie llm models --json  exit=0
+stdout='{\n  "providers": {\n    "openai": {\n      "gpt-test": "GPT Test"\n    },\n    "openrouter": {\n      "openai/gpt-test": "GPT Test"\n    }\n  },\n  "configured": []\n}\n'
+stderr=''
+llm models={"providers": {"openai": {"gpt-test": "GPT Test"}, "openrouter": {"openai/gpt-test": "GPT Test"}}, "configured": []}
+$ prosie llm update --json  exit=1
+stdout=''
+stderr='error: provide --provider, --model, or a PROSIE_*_API_KEY environment variable\n'
+llm update no-flags exit=1 stdout=b'' stderr=b'error: provide --provider, --model, or a PROSIE_*_API_KEY environment variable\n'
+$ prosie llm update --provider openai --model gpt-test --json  exit=0
+stdout='{\n  "provider": "openai",\n  "model": "gpt-test",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": false\n}\n'
+stderr=''
+llm updated={'provider': 'openai', 'model': 'gpt-test', 'has_openai_key': False, 'has_anthropic_key': False, 'has_openrouter_key': False}
+$ prosie llm show --json  exit=0
+stdout='{\n  "provider": "openai",\n  "model": "gpt-test",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": false\n}\n'
+stderr=''
+llm show2={'provider': 'openai', 'model': 'gpt-test', 'has_openai_key': False, 'has_anthropic_key': False, 'has_openrouter_key': False}
+$ prosie llm update --json  exit=0
+stdout='{\n  "provider": "openai",\n  "model": "gpt-test",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": true\n}\n'
+stderr=''
+llm key update={'provider': 'openai', 'model': 'gpt-test', 'has_openai_key': False, 'has_anthropic_key': False, 'has_openrouter_key': True}
+$ prosie llm show --json  exit=0
+stdout='{\n  "provider": "openai",\n  "model": "gpt-test",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": true\n}\n'
+stderr=''
+llm show3={
+  "provider": "openai",
+  "model": "gpt-test",
+  "has_openai_key": false,
+  "has_anthropic_key": false,
+  "has_openrouter_key": true
+}
+
+$ prosie llm update --provider bogus --json  exit=0
+stdout='{\n  "provider": "bogus",\n  "model": "gpt-test",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": true\n}\n'
+stderr=''
+llm bad provider exit=0 stdout=b'{\n  "provider": "bogus",\n  "model": "gpt-test",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": true\n}\n' stderr=b''
+$ prosie llm update --model no-such-model-xyz --json  exit=0
+stdout='{\n  "provider": "bogus",\n  "model": "no-such-model-xyz",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": true\n}\n'
+stderr=''
+llm bad model exit=0 stdout=b'{\n  "provider": "bogus",\n  "model": "no-such-model-xyz",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": true\n}\n'
+$ prosie llm show --json  exit=0
+stdout='{\n  "provider": "bogus",\n  "model": "no-such-model-xyz",\n  "has_openai_key": false,\n  "has_anthropic_key": false,\n  "has_openrouter_key": true\n}\n'
+stderr=''
+llm show after bad={'provider': 'bogus', 'model': 'no-such-model-xyz', 'has_openai_key': False, 'has_anthropic_key': False, 'has_openrouter_key': True}
+$ prosie llm update --provider openai sk-cliflag --json  exit=1
+stdout=''
+stderr='error: unexpected argument. Usage: prosie llm update [flags]\n'
+llm key-as-arg exit=1
+JOURNEY 3: generate lifecycle
+$ prosie book create --title 'Generate Book' --json  exit=0
+stdout='{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 108,\n  "title": "Generate Book",\n  "word_count": 0,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00",\n  "chapters": [\n    {\n      "id": 109,\n      "story_id": 108,\n      "order": 0,\n      "name": "Chapter 1",\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ]\n}\n'
+stderr=''
+gen book=108 chapter=109
+$ prosie generate continue 109 --json  exit=0
+stdout='{\n  "prose": "The lantern guttered. She opened the door.",\n  "html": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "persisted": true,\n  "model": "fixture"\n}\n'
+stderr=''
+continue={"prose": "The lantern guttered. She opened the door.", "html": "<p class=\"llm-generated\">The lantern guttered. She opened the door.</p>", "persisted": true, "model": "fixture"}
+$ prosie chapter show 109 --json  exit=0
+stdout='{\n  "id": 109,\n  "story_id": 108,\n  "order": 0,\n  "name": "Chapter 1",\n  "title": "Chapter 1",\n  "content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "word_count": 8,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+chapter after continue content='<p class="llm-generated">The lantern guttered. She opened the door.</p>'
+$ prosie generate continue 109 --no-persist --json  exit=0
+stdout='{\n  "prose": "The lantern guttered. She opened the door.",\n  "html": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "persisted": false,\n  "model": "fixture"\n}\n'
+stderr=''
+continue no-persist keys=['prose', 'html', 'persisted', 'model']
+$ prosie chapter show 109 --json  exit=0
+stdout='{\n  "id": 109,\n  "story_id": 108,\n  "order": 0,\n  "name": "Chapter 1",\n  "title": "Chapter 1",\n  "content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "word_count": 8,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+chapter after no-persist same_length=71 vs 71
+$ prosie generate continue 109 --words 0 --json  exit=1
+stdout=''
+stderr='error: --words must be a positive integer\n'
+continue words0 exit=1 stdout=b''
+$ prosie generate continue 109 --words -5 --json  exit=1
+stdout=''
+stderr='error: --words must be a positive integer\n'
+continue words-neg exit=1
+$ prosie generate continue 109 --length bogus --json  exit=0
+stdout='{\n  "prose": "The lantern guttered. She opened the door.",\n  "html": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "persisted": true,\n  "model": "fixture"\n}\n'
+stderr=''
+continue bad length exit=0 stdout=b'{\n  "prose": "The lantern guttered. She opened the door.",\n  "html": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "persisted": true,\n  "model": "fixture"\n}\n'
+$ prosie generate rewrite 109 --json  exit=1
+stdout=''
+stderr='error: --selection or --selection-file is required\n'
+rewrite no-selection exit=1 stdout=b''
+$ prosie generate rewrite 109 --selection 'some prose' --prompt tighten --json  exit=0
+stdout='{\n  "prose": "Tighter: some prose",\n  "model": "fixture",\n  "persisted": false,\n  "applied_content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e"\n}\n'
+stderr=''
+rewrite={"prose": "Tighter: some prose", "model": "fixture", "persisted": false, "applied_content": "<p class=\"llm-generated\">The lantern guttered. She opened the door.</p><p class=\"llm-generated\">The lantern guttered. She opened the door.</p>"}
+$ prosie generate rewrite 109 --selection-file - --prompt tighten --json  exit=0
+stdout='{\n  "prose": "Tighter: stdin selection",\n  "model": "fixture",\n  "persisted": false,\n  "applied_content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e"\n}\n'
+stderr=''
+rewrite stdin ok=True
+$ prosie generate summarize 109 --json  exit=0
+stdout='{\n  "summary": "A cold hall and a closed door.",\n  "persisted": true,\n  "model": "fixture"\n}\n'
+stderr=''
+summarize={"summary": "A cold hall and a closed door.", "persisted": true, "model": "fixture"}
+$ prosie chapter show 109 --json  exit=0
+stdout='{\n  "id": 109,\n  "story_id": 108,\n  "order": 0,\n  "name": "Chapter 1",\n  "title": "Chapter 1",\n  "content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "summary": "A cold hall and a closed door.",\n  "word_count": 16,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+summary after='A cold hall and a closed door.'
+$ prosie generate undo 109 --json  exit=1
+stdout=''
+stderr='error undoing rewrite: API error (422): No rewrite to undo.\n'
+undo exit=1 stdout=b''
+$ prosie generate reject 109 --json  exit=0
+stdout='{\n  "id": 109,\n  "story_id": 108,\n  "order": 0,\n  "name": "Chapter 1",\n  "title": "Chapter 1",\n  "content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "summary": "A cold hall and a closed door.",\n  "word_count": 8,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+reject exit=0 stdout=b'{\n  "id": 109,\n  "story_id": 108,\n  "order": 0,\n  "name": "Chapter 1",\n  "title": "Chapter 1",\n  "content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n  "summary": "A cold hall and a closed door.",\n  "word_count": 8,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+$ prosie book duplicate 108 --json  exit=0
+stdout='{\n  "pov": "third",\n  "tense": "past",\n  "filter_using_story_so_far": false,\n  "id": 110,\n  "title": "Generate Book copy",\n  "word_count": 8,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00",\n  "chapters": [\n    {\n      "id": 111,\n      "story_id": 110,\n      "order": 0,\n      "name": "Chapter 1",\n      "content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n      "summary": "A cold hall and a closed door.",\n      "word_count": 8,\n      "created_at": "2026-10-17T12:00:00+00:00",\n      "updated_at": "2026-10-17T12:00:00+00:00"\n    }\n  ]\n}\n'
+stderr=''
+duplicate=110 title=Generate Book copy
+$ prosie book duplicate 99999 --json  exit=1
+stdout=''
+stderr='error duplicating book: API error (404): Not Found\n'
+dup bad id exit=1
+$ prosie chapter create 108 --title 'Chapter 2' --content Second. --json  exit=0
+stdout='{\n  "id": 112,\n  "story_id": 108,\n  "order": 1,\n  "name": "Chapter 2",\n  "title": "Chapter 2",\n  "content": "Second.",\n  "word_count": 1,\n  "created_at": "2026-10-17T12:00:00+00:00",\n  "updated_at": "2026-10-17T12:00:00+00:00"\n}\n'
+stderr=''
+ch2=112
+$ prosie chapter reorder 108 112,109 --json  exit=0
+stdout='[\n  {\n    "id": 112,\n    "story_id": 108,\n    "order": 0,\n    "name": "Chapter 2",\n    "title": "Chapter 2",\n    "content": "Second.",\n    "word_count": 1,\n    "created_at": "2026-10-17T12:00:00+00:00",\n    "updated_at": "2026-10-17T12:00:00+00:00"\n  },\n  {\n    "id": 109,\n    "story_id": 108,\n    "order": 1,\n    "name": "Chapter 1",\n    "title": "Chapter 1",\n    "content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n    "summary": "A cold hall and a closed door.",\n    "word_count": 8,\n    "created_at": "2026-10-17T12:00:00+00:00",\n    "updated_at": "2026-10-17T12:00:00+00:00"\n  }\n]\n'
+stderr=''
+reorder exit=0
+$ prosie chapter list 108 --json  exit=0
+stdout='[\n  {\n    "id": 112,\n    "story_id": 108,\n    "order": 0,\n    "name": "Chapter 2",\n    "title": "Chapter 2",\n    "content": "Second.",\n    "word_count": 1,\n    "created_at": "2026-10-17T12:00:00+00:00",\n    "updated_at": "2026-10-17T12:00:00+00:00"\n  },\n  {\n    "id": 109,\n    "story_id": 108,\n    "order": 1,\n    "name": "Chapter 1",\n    "title": "Chapter 1",\n    "content": "\\u003cp class=\\"llm-generated\\"\\u003eThe lantern guttered. She opened the door.\\u003c/p\\u003e",\n    "summary": "A cold hall and a closed door.",\n    "word_count": 8,\n    "created_at": "2026-10-17T12:00:00+00:00",\n    "updated_at": "2026-10-17T12:00:00+00:00"\n  }\n]\n'
+stderr=''
+ch list=[{"id": 112, "story_id": 108, "order": 0, "name": "Chapter 2", "title": "Chapter 2", "content": "Second.", "word_count": 1, "created_at": "2026-10-17T12:00:00+00:00", "updated_at": "2026-10-17T12:00:00+00:00"}, {"id": 109, "story_id": 108, "order": 1, "name": "Chapter 1", "title": "Chapter 1", "content": "<p class=\"llm-generated\">The lantern guttered. She opened the door.</p>", "summary": "A cold hall and a closed door.", "word_count": 8, "created_at": "2026-10-17T12:00:00+00:00", "updated_at"
+DONE-ALL
