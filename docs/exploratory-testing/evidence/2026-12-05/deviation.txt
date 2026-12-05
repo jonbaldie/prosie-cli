@@ -1,1 +1,2 @@
 DEVIATION: wrote /tmp/et-driver-note.txt outside scratch, removed. Will rerun inside scratch.
+Follow-up: /tmp/et-scratch-path.txt (scratch path, removed), /tmp/et-path2.txt (scratch path, removed), $TMPDIR/et-current.txt (scratch path inside TMPDIR root, removed at cleanup). Pointer files only; held no fixtures or logs. Checks rerun in scratch: go test ./... (10 ok) and verify-deletes.py (DONE-ALL).
