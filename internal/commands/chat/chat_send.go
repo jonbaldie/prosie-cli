@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/jonbaldie/prosie-cli/internal/client"
 	"github.com/jonbaldie/prosie-cli/internal/command"
 )
 
@@ -13,23 +12,13 @@ func executeChatSend(c *command.Environment, args []string) int {
 	fs := flag.NewFlagSet("send", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 
-	convFlag := fs.String("conversation", "", "Existing conversation ID to continue")
-	fs.StringVar(convFlag, "c", "", "Existing conversation ID to continue (shorthand)")
-	titleFlag := fs.String("title", "", "Title for newly created conversation")
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{Max: -1, Usage: "prosie chat send <book-id> <message> [flags]"})
+	target, message, err := messageInput(fs, args)
 	if err != nil {
 		return command.FlagError(c, err, printChatSendHelp)
 	}
 
-	bookID, message, err := messageInput(posArgs, *convFlag, "send")
-	if err != nil {
-		fmt.Fprintf(c.Err, "error: %v\n", err)
-		return 1
-	}
-
-	target := client.TurnTarget{BookID: bookID, ConversationID: *convFlag, Title: *titleFlag}
 	result := sendTurn(c, target, message, nil)
 	if result == nil {
 		return 1

@@ -59,14 +59,14 @@ func TestConfirmDeletion(t *testing.T) {
 			Err: errOut,
 		}
 
-		confirmed := ConfirmDeletion(env, false, "chapter", "abc")
+		confirmed := ConfirmDeletion(env, false, "chapter", 23)
 		if !confirmed {
 			t.Fatalf("expected confirmed to be true")
 		}
 		if out.Len() != 0 {
 			t.Fatalf("expected stdout to be empty, got: %q", out.String())
 		}
-		expectedPrompt := "Are you sure you want to delete chapter abc? [y/N]: "
+		expectedPrompt := "Are you sure you want to delete chapter 23? [y/N]: "
 		if errOut.String() != expectedPrompt {
 			t.Fatalf("expected stderr to be %q, got: %q", expectedPrompt, errOut.String())
 		}

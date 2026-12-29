@@ -30,7 +30,7 @@ func TestAPIErrorDecodingPreservesConflictAndValidationDetails(t *testing.T) {
 	}
 	operations := []errorOperation{
 		{"http", http.StatusConflict, func(cli *Client) (bool, error) {
-			result, err := cli.Generation().Continue(context.Background(), "101", ContinueParams{Persist: true})
+			result, err := cli.Generation().Continue(context.Background(), 101, ContinueParams{Persist: true})
 			return result == nil, err
 		}},
 	}
@@ -80,7 +80,7 @@ func TestStreamConflictReturnsCandidateWithoutSuccessfulResult(t *testing.T) {
 		_, _ = w.Write([]byte("event: error\ndata: {\"message\":\"Nothing was saved.\",\"error\":\"conflict\",\"generated_content\":\"Candidate.\"}\n\n"))
 	}))
 	defer server.Close()
-	result, err := New(server.URL, "fixture", server.Client()).Generation().StreamContinue(context.Background(), "101", ContinueParams{Persist: true}, nil)
+	result, err := New(server.URL, "fixture", server.Client()).Generation().StreamContinue(context.Background(), 101, ContinueParams{Persist: true}, nil)
 	if result != nil || err == nil || err.Error() != "stream error: Nothing was saved.\nGenerated text was not saved. Copy it before retrying.\nCandidate." {
 		t.Fatalf("want retained candidate and no result, got %+v and %v", result, err)
 	}

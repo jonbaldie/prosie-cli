@@ -68,18 +68,14 @@ func TestExportFileReplacementPolicy(t *testing.T) {
 					}
 				}
 				var metadata struct {
-					ID     any
+					ID     int
 					Output string
 					Bytes  int
 				}
 				if err := json.Unmarshal(out.Bytes(), &metadata); err != nil {
 					t.Fatal(err)
 				}
-				wantID := any(float64(41))
-				if resource == "chat" {
-					wantID = "41"
-				}
-				if metadata.ID != wantID || metadata.Output != dest || metadata.Bytes != len(content) {
+				if metadata.ID != 41 || metadata.Output != dest || metadata.Bytes != len(content) {
 					t.Errorf("metadata=%+v", metadata)
 				}
 				entries, err := os.ReadDir(dir)

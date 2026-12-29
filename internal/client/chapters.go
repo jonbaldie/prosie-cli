@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
-	"strings"
 )
 
 // Chapter represents a chapter or scene in a book manuscript.
@@ -74,8 +72,8 @@ type UpdateChapterParams struct {
 }
 
 // ListChapters fetches all chapters in a book.
-func (c *ChapterCollection) ListChapters(ctx context.Context, bookID string) ([]Chapter, error) {
-	path := fmt.Sprintf("/api/stories/%s/scenes", url.PathEscape(bookID))
+func (c *ChapterCollection) ListChapters(ctx context.Context, bookID int) ([]Chapter, error) {
+	path := fmt.Sprintf("/api/stories/%d/scenes", bookID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodGet, path, nil)
 	if err != nil {
 		return nil, err
@@ -99,8 +97,8 @@ func (c *ChapterCollection) ListChapters(ctx context.Context, bookID string) ([]
 }
 
 // GetChapter fetches a single chapter by ID.
-func (c *ChapterCollection) GetChapter(ctx context.Context, id string) (*Chapter, error) {
-	path := fmt.Sprintf("/api/scenes/%s", url.PathEscape(id))
+func (c *ChapterCollection) GetChapter(ctx context.Context, id int) (*Chapter, error) {
+	path := fmt.Sprintf("/api/scenes/%d", id)
 	bodyBytes, err := c.transport.request(ctx, http.MethodGet, path, nil)
 	if err != nil {
 		return nil, err
@@ -116,8 +114,8 @@ func (c *ChapterCollection) GetChapter(ctx context.Context, id string) (*Chapter
 }
 
 // CreateChapter creates a new chapter within a book.
-func (c *ChapterCollection) CreateChapter(ctx context.Context, bookID string, params CreateChapterParams) (*Chapter, error) {
-	path := fmt.Sprintf("/api/stories/%s/scenes", url.PathEscape(bookID))
+func (c *ChapterCollection) CreateChapter(ctx context.Context, bookID int, params CreateChapterParams) (*Chapter, error) {
+	path := fmt.Sprintf("/api/stories/%d/scenes", bookID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, params)
 	if err != nil {
 		return nil, err
@@ -133,8 +131,8 @@ func (c *ChapterCollection) CreateChapter(ctx context.Context, bookID string, pa
 }
 
 // UpdateChapter updates an existing chapter by ID.
-func (c *ChapterCollection) UpdateChapter(ctx context.Context, id string, params UpdateChapterParams) (*Chapter, error) {
-	path := fmt.Sprintf("/api/scenes/%s", url.PathEscape(id))
+func (c *ChapterCollection) UpdateChapter(ctx context.Context, id int, params UpdateChapterParams) (*Chapter, error) {
+	path := fmt.Sprintf("/api/scenes/%d", id)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPatch, path, params)
 	if err != nil {
 		return nil, err
@@ -150,22 +148,12 @@ func (c *ChapterCollection) UpdateChapter(ctx context.Context, id string, params
 }
 
 // ReorderChapters updates chapter sequence order for a book.
-func (c *ChapterCollection) ReorderChapters(ctx context.Context, bookID string, order []string) ([]Chapter, error) {
-	sceneIDs := make([]any, 0, len(order))
-	for _, idStr := range order {
-		trimmed := strings.TrimSpace(idStr)
-		if intVal, err := strconv.Atoi(trimmed); err == nil {
-			sceneIDs = append(sceneIDs, intVal)
-		} else {
-			sceneIDs = append(sceneIDs, trimmed)
-		}
-	}
-
+func (c *ChapterCollection) ReorderChapters(ctx context.Context, bookID int, order []int) ([]Chapter, error) {
 	body := map[string]any{
-		"scene_ids": sceneIDs,
+		"scene_ids": order,
 	}
 
-	path := fmt.Sprintf("/api/stories/%s/scenes/reorder", url.PathEscape(bookID))
+	path := fmt.Sprintf("/api/stories/%d/scenes/reorder", bookID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, body)
 	if err != nil {
 		return nil, err
@@ -189,17 +177,17 @@ func (c *ChapterCollection) ReorderChapters(ctx context.Context, bookID string, 
 }
 
 // DeleteChapter removes a chapter by ID.
-func (c *ChapterCollection) DeleteChapter(ctx context.Context, id string) error {
-	path := fmt.Sprintf("/api/scenes/%s", url.PathEscape(id))
+func (c *ChapterCollection) DeleteChapter(ctx context.Context, id int) error {
+	path := fmt.Sprintf("/api/scenes/%d", id)
 	return c.transport.execute(ctx, http.MethodDelete, path, nil)
 }
 
 // ExportChapter downloads the chapter prose in markdown or specified format.
-func (c *ChapterCollection) ExportChapter(ctx context.Context, id string, format string) ([]byte, error) {
+func (c *ChapterCollection) ExportChapter(ctx context.Context, id int, format string) ([]byte, error) {
 	if format == "" {
 		format = "markdown"
 	}
-	path := fmt.Sprintf("/api/scenes/%s/export?format=%s", url.PathEscape(id), url.QueryEscape(format))
+	path := fmt.Sprintf("/api/scenes/%d/export?format=%s", id, url.QueryEscape(format))
 	return c.transport.request(ctx, http.MethodGet, path, nil)
 }
 

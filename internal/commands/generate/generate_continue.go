@@ -16,7 +16,7 @@ import (
 
 // continueRequest is the parsed and validated input to `generate continue`.
 type continueRequest struct {
-	chapterID string
+	chapterID int
 	params    client.ContinueParams
 	stream    bool
 	json      bool
@@ -39,7 +39,7 @@ func parseContinueArgs(args []string, jsonDefault bool) (continueRequest, string
 	wordsFlag := fs.Int("words", 0, "Target length in words (soft hint)")
 	linesFlag := fs.Int("lines", 0, "Hard cap on generated lines")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	chapterID, _, err := command.ParseResourceArgs(fs, args, "chapter", command.Args{
 		Min: 1, Max: 1, Usage: "prosie generate continue <chapter-id> [flags]", Missing: "chapter ID is required",
 	})
 	if err != nil {
@@ -50,7 +50,7 @@ func parseContinueArgs(args []string, jsonDefault bool) (continueRequest, string
 	}
 
 	return continueRequest{
-		chapterID: posArgs[0],
+		chapterID: chapterID,
 		params: client.ContinueParams{
 			Persist:     *persistFlag && !*noPersistFlag,
 			Instruction: *instructionFlag,
@@ -134,7 +134,7 @@ Flags:
 	fmt.Fprint(c.Out, help)
 }
 
-func streamContinue(c *command.Environment, generation *client.Generation, ctx context.Context, id string, params client.ContinueParams) int {
+func streamContinue(c *command.Environment, generation *client.Generation, ctx context.Context, id int, params client.ContinueParams) int {
 	output := newTokenOutput(c.Out)
 	res, err := generation.StreamContinue(ctx, id, params, output.write)
 	if err != nil {
@@ -146,7 +146,7 @@ func streamContinue(c *command.Environment, generation *client.Generation, ctx c
 	return 0
 }
 
-func continuationError(c *command.Environment, generation *client.Generation, ctx context.Context, id string, err error) int {
+func continuationError(c *command.Environment, generation *client.Generation, ctx context.Context, id int, err error) int {
 	if errors.Is(err, context.Canceled) || ctx.Err() != nil {
 		cancelCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()

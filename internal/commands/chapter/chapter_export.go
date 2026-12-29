@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"github.com/jonbaldie/prosie-cli/internal/command"
 	"io"
-	"strconv"
 )
 
 func executeChapterExport(c *command.Environment, args []string) int {
@@ -17,14 +16,12 @@ func executeChapterExport(c *command.Environment, args []string) int {
 	format := fs.String("format", "markdown", "Export format (markdown, docx)")
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	id, _, err := command.ParseResourceArgs(fs, args, "chapter", command.Args{
 		Min: 1, Max: 1, Usage: "prosie chapter export <id> [flags]", Missing: "chapter ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChapterExportHelp)
 	}
-
-	id := posArgs[0]
 
 	formatValue, err := command.NormalizeExportFormat(*format)
 	if err != nil {
@@ -44,12 +41,7 @@ func executeChapterExport(c *command.Environment, args []string) int {
 		return 1
 	}
 
-	var idVal any = id
-	if intVal, err := strconv.Atoi(id); err == nil {
-		idVal = intVal
-	}
-
-	return command.ExportProse(c, fmt.Sprintf("chapter %s", id), idVal, *output, formatValue, data, *jsonFlag)
+	return command.ExportProse(c, fmt.Sprintf("chapter %d", id), id, *output, formatValue, data, *jsonFlag)
 }
 
 func printChapterExportHelp(c *command.Environment) {

@@ -13,14 +13,12 @@ func executeChapterShow(c *command.Environment, args []string) int {
 
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	id, _, err := command.ParseResourceArgs(fs, args, "chapter", command.Args{
 		Min: 1, Max: 1, Usage: "prosie chapter show <id> [flags]", Missing: "chapter ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChapterShowHelp)
 	}
-
-	id := posArgs[0]
 
 	cli, err := command.Client(c)
 	if err != nil {

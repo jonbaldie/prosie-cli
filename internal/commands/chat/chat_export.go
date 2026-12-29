@@ -17,14 +17,12 @@ func executeChatExport(c *command.Environment, args []string) int {
 	fs.StringVar(output, "o", "", "Write export JSON to a file instead of stdout (shorthand)")
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	convID, _, err := command.ParseResourceArgs(fs, args, "conversation", command.Args{
 		Min: 1, Max: 1, Usage: "prosie chat export <conversation-id> [flags]", Missing: "conversation ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChatExportHelp)
 	}
-
-	convID := posArgs[0]
 
 	cli, err := command.Client(c)
 	if err != nil {
@@ -39,7 +37,7 @@ func executeChatExport(c *command.Environment, args []string) int {
 	}
 
 	if *output != "" {
-		return command.WriteExportFile(c, "conversation "+convID, convID, *output, data, *jsonFlag)
+		return command.WriteExportFile(c, fmt.Sprintf("conversation %d", convID), convID, *output, data, *jsonFlag)
 	}
 
 	if *jsonFlag {

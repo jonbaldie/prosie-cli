@@ -61,7 +61,7 @@ func TestFormalGenerationCancellation(t *testing.T) {
 	var stderr bytes.Buffer
 	env := &command.Environment{Err: &stderr}
 	generation := client.New(server.URL, "token", server.Client()).Generation()
-	code := continuationError(env, generation, ctx, "42", context.Canceled)
+	code := continuationError(env, generation, ctx, 42, context.Canceled)
 	if code != 1 || !strings.Contains(stderr.String(), "Generation cancelled.") {
 		t.Fatalf("code=%d stderr=%q", code, stderr.String())
 	}

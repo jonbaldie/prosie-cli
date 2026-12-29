@@ -16,14 +16,12 @@ func executeChapterCreate(c *command.Environment, args []string) int {
 	input := newChapterInput(fs, "Initial chapter prose content")
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	bookID, _, err := command.ParseResourceArgs(fs, args, "book", command.Args{
 		Min: 1, Max: 1, Usage: "prosie chapter create <book-id> [flags]", Missing: "book ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChapterCreateHelp)
 	}
-
-	bookID := posArgs[0]
 
 	params, err := input.params(c, fs)
 	if err != nil {

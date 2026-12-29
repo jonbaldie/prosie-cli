@@ -124,7 +124,7 @@ func TestFormalHTTPStreamingCallerCloses(t *testing.T) {
 	c := New("http://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: 200, Body: body, Header: make(http.Header)}, nil
 	})})
-	result, err := c.Generation().StreamContinue(context.Background(), "1", ContinueParams{}, nil)
+	result, err := c.Generation().StreamContinue(context.Background(), 1, ContinueParams{}, nil)
 	if err != nil || result == nil || result.Prose != "ok" || !body.closed {
 		t.Fatalf("result=%+v closed=%v err=%v", result, body.closed, err)
 	}

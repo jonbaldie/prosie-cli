@@ -48,7 +48,7 @@ func TestListConversations(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "test-token", server.Client())
-	convs, err := cli.Conversations().ListConversations(context.Background(), "1")
+	convs, err := cli.Conversations().ListConversations(context.Background(), 1)
 	if err != nil {
 		t.Fatalf("ListConversations returned error: %v", err)
 	}
@@ -69,20 +69,14 @@ func TestListConversations(t *testing.T) {
 }
 
 func TestListConversations_Errors(t *testing.T) {
-	cli := New("http://localhost:1", "token", nil)
-	_, err := cli.Conversations().ListConversations(context.Background(), "")
-	if err == nil || !strings.Contains(err.Error(), "book ID is required") {
-		t.Fatalf("expected book ID is required, got %v", err)
-	}
-
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		_ = json.NewEncoder(w).Encode(map[string]string{"message": "Story not found."})
 	}))
 	defer server.Close()
 
-	cli = New(server.URL, "token", server.Client())
-	_, err = cli.Conversations().ListConversations(context.Background(), "999")
+	cli := New(server.URL, "token", server.Client())
+	_, err := cli.Conversations().ListConversations(context.Background(), 999)
 	if err == nil || !strings.Contains(err.Error(), "Story not found") {
 		t.Fatalf("expected not found error, got %v", err)
 	}
@@ -125,7 +119,7 @@ func TestGetConversation(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	conv, err := cli.Conversations().GetConversation(context.Background(), "42")
+	conv, err := cli.Conversations().GetConversation(context.Background(), 42)
 	if err != nil {
 		t.Fatalf("GetConversation returned error: %v", err)
 	}
@@ -141,14 +135,6 @@ func TestGetConversation(t *testing.T) {
 	}
 	if conv.Messages[1].Role != "assistant" {
 		t.Fatalf("unexpected message 1 role: %q", conv.Messages[1].Role)
-	}
-}
-
-func TestGetConversation_Errors(t *testing.T) {
-	cli := New("http://localhost:1", "token", nil)
-	_, err := cli.Conversations().GetConversation(context.Background(), "")
-	if err == nil || !strings.Contains(err.Error(), "conversation ID is required") {
-		t.Fatalf("expected conversation ID is required, got %v", err)
 	}
 }
 
@@ -179,21 +165,13 @@ func TestCreateConversation(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	conv, err := cli.Conversations().CreateConversation(context.Background(), "5", "Worldbuilding lore")
+	conv, err := cli.Conversations().CreateConversation(context.Background(), 5, "Worldbuilding lore")
 	if err != nil {
 		t.Fatalf("CreateConversation returned error: %v", err)
 	}
 
 	if conv.ID != 88 || conv.StoryID != 5 || *conv.Title != "Worldbuilding lore" {
 		t.Fatalf("unexpected created conversation: %+v", conv)
-	}
-}
-
-func TestCreateConversation_Errors(t *testing.T) {
-	cli := New("http://localhost:1", "token", nil)
-	_, err := cli.Conversations().CreateConversation(context.Background(), "", "Title")
-	if err == nil || !strings.Contains(err.Error(), "book ID is required") {
-		t.Fatalf("expected book ID is required, got %v", err)
 	}
 }
 
@@ -210,20 +188,12 @@ func TestDeleteConversation(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	err := cli.Conversations().DeleteConversation(context.Background(), "55")
+	err := cli.Conversations().DeleteConversation(context.Background(), 55)
 	if err != nil {
 		t.Fatalf("DeleteConversation returned error: %v", err)
 	}
 	if !deleted {
 		t.Fatalf("expected conversation to be deleted")
-	}
-}
-
-func TestDeleteConversation_Errors(t *testing.T) {
-	cli := New("http://localhost:1", "token", nil)
-	err := cli.Conversations().DeleteConversation(context.Background(), "")
-	if err == nil || !strings.Contains(err.Error(), "conversation ID is required") {
-		t.Fatalf("expected conversation ID is required, got %v", err)
 	}
 }
 
@@ -240,20 +210,12 @@ func TestExportConversation(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	data, err := cli.Conversations().ExportConversation(context.Background(), "12")
+	data, err := cli.Conversations().ExportConversation(context.Background(), 12)
 	if err != nil {
 		t.Fatalf("ExportConversation returned error: %v", err)
 	}
 	if string(data) != expectedJSON {
 		t.Fatalf("unexpected export data: %s", string(data))
-	}
-}
-
-func TestExportConversation_Errors(t *testing.T) {
-	cli := New("http://localhost:1", "token", nil)
-	_, err := cli.Conversations().ExportConversation(context.Background(), "")
-	if err == nil || !strings.Contains(err.Error(), "conversation ID is required") {
-		t.Fatalf("expected conversation ID is required, got %v", err)
 	}
 }
 
@@ -295,21 +257,13 @@ func TestImportConversation(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	conv, err := cli.Conversations().ImportConversation(context.Background(), "9", UploadFile{Filename: "chat-thread.json", Reader: strings.NewReader(exportContent)})
+	conv, err := cli.Conversations().ImportConversation(context.Background(), 9, UploadFile{Filename: "chat-thread.json", Reader: strings.NewReader(exportContent)})
 	if err != nil {
 		t.Fatalf("ImportConversation returned error: %v", err)
 	}
 
 	if conv.ID != 150 || *conv.Title != "Imported Thread" {
 		t.Fatalf("unexpected imported conversation: %+v", conv)
-	}
-}
-
-func TestImportConversation_Errors(t *testing.T) {
-	cli := New("http://localhost:1", "token", nil)
-	_, err := cli.Conversations().ImportConversation(context.Background(), "", UploadFile{Filename: "chat.json", Reader: strings.NewReader("{}")})
-	if err == nil || !strings.Contains(err.Error(), "book ID is required") {
-		t.Fatalf("expected book ID is required, got %v", err)
 	}
 }
 
@@ -349,7 +303,7 @@ func TestSendChatMessage(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	resp, err := cli.Conversations().SendChatMessage(context.Background(), "33", "How does the engine work?")
+	resp, err := cli.Conversations().SendChatMessage(context.Background(), 33, "How does the engine work?")
 	if err != nil {
 		t.Fatalf("SendChatMessage returned error: %v", err)
 	}
@@ -366,20 +320,14 @@ func TestSendChatMessage(t *testing.T) {
 }
 
 func TestSendChatMessage_Errors(t *testing.T) {
-	cli := New("http://localhost:1", "token", nil)
-	_, err := cli.Conversations().SendChatMessage(context.Background(), "", "Hello")
-	if err == nil || !strings.Contains(err.Error(), "conversation ID is required") {
-		t.Fatalf("expected conversation ID is required, got %v", err)
-	}
-
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadGateway)
 		_ = json.NewEncoder(w).Encode(map[string]string{"message": "LLM provider error."})
 	}))
 	defer server.Close()
 
-	cli = New(server.URL, "token", server.Client())
-	_, err = cli.Conversations().SendChatMessage(context.Background(), "33", "Hello")
+	cli := New(server.URL, "token", server.Client())
+	_, err := cli.Conversations().SendChatMessage(context.Background(), 33, "Hello")
 	if err == nil || !strings.Contains(err.Error(), "LLM provider error") {
 		t.Fatalf("expected LLM provider error, got %v", err)
 	}
@@ -411,7 +359,7 @@ func TestStreamChatMessage(t *testing.T) {
 
 	cli := New(server.URL, "token", server.Client())
 	var receivedTokens []string
-	resp, err := cli.Conversations().StreamChatMessage(context.Background(), "44", "Look up", func(token string) {
+	resp, err := cli.Conversations().StreamChatMessage(context.Background(), 44, "Look up", func(token string) {
 		receivedTokens = append(receivedTokens, token)
 	})
 	if err != nil {
@@ -449,7 +397,7 @@ func TestStreamChatMessage_ContextCancellation(t *testing.T) {
 	cli := New(server.URL, "token", server.Client())
 	errCh := make(chan error, 1)
 	go func() {
-		_, err := cli.Conversations().StreamChatMessage(ctx, "44", "Stop me", func(string) {
+		_, err := cli.Conversations().StreamChatMessage(ctx, 44, "Stop me", func(string) {
 			cancel()
 		})
 		errCh <- err
@@ -481,38 +429,29 @@ func TestSendChatMessageHonorsClientTimeout(t *testing.T) {
 	httpClient := server.Client()
 	httpClient.Timeout = 20 * time.Millisecond
 	cli := New(server.URL, "token", httpClient)
-	_, err := cli.Conversations().SendChatMessage(context.Background(), "44", "Wait")
+	_, err := cli.Conversations().SendChatMessage(context.Background(), 44, "Wait")
 	if err == nil || !strings.Contains(err.Error(), "Client.Timeout") {
 		t.Fatalf("expected client timeout error, got %v", err)
 	}
 }
 
 func TestStreamChatMessage_Errors(t *testing.T) {
-	cli := New("http://localhost:1", "token", nil)
-	_, err := cli.Conversations().StreamChatMessage(context.Background(), "", "Hello", nil)
-	if err == nil || !strings.Contains(err.Error(), "conversation ID is required") {
-		t.Fatalf("expected conversation ID is required, got %v", err)
-	}
-
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")
 		_, _ = fmt.Fprintf(w, "event: error\ndata: {\"message\":\"Rate limit exceeded.\"}\n\n")
 	}))
 	defer server.Close()
 
-	cli = New(server.URL, "token", server.Client())
-	_, err = cli.Conversations().StreamChatMessage(context.Background(), "44", "Hello", nil)
+	cli := New(server.URL, "token", server.Client())
+	_, err := cli.Conversations().StreamChatMessage(context.Background(), 44, "Hello", nil)
 	if err == nil || !strings.Contains(err.Error(), "Rate limit exceeded") {
 		t.Fatalf("expected rate limit error, got %v", err)
 	}
 }
 
-// TestConversationIDsAreEscaped verifies every conversation endpoint escapes a
-// user-supplied ID containing "/" and "?" instead of letting it split the path
-// or add a query parameter (issue #11).
-func TestConversationIDsAreEscaped(t *testing.T) {
-	const rawID = "1/foo?x=1"
-	const wantPath = "/api/conversations/1%2Ffoo%3Fx=1"
+func TestConversationIDPaths(t *testing.T) {
+	const conversationID = 1
+	const wantPath = "/api/conversations/1"
 
 	var gotPath string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -536,63 +475,63 @@ func TestConversationIDsAreEscaped(t *testing.T) {
 
 	cli := New(server.URL, "test-token", server.Client())
 
-	if _, err := cli.Conversations().GetConversation(context.Background(), rawID); err != nil {
+	if _, err := cli.Conversations().GetConversation(context.Background(), conversationID); err != nil {
 		t.Fatalf("GetConversation returned error: %v", err)
 	}
 	if gotPath != wantPath {
 		t.Fatalf("GetConversation: got path %q, want %q", gotPath, wantPath)
 	}
 
-	if err := cli.Conversations().DeleteConversation(context.Background(), rawID); err != nil {
+	if err := cli.Conversations().DeleteConversation(context.Background(), conversationID); err != nil {
 		t.Fatalf("DeleteConversation returned error: %v", err)
 	}
 	if gotPath != wantPath {
 		t.Fatalf("DeleteConversation: got path %q, want %q", gotPath, wantPath)
 	}
 
-	if _, err := cli.Conversations().ExportConversation(context.Background(), rawID); err != nil {
+	if _, err := cli.Conversations().ExportConversation(context.Background(), conversationID); err != nil {
 		t.Fatalf("ExportConversation returned error: %v", err)
 	}
-	wantExportPath := "/api/conversations/1%2Ffoo%3Fx=1/export"
+	wantExportPath := "/api/conversations/1/export"
 	if gotPath != wantExportPath {
 		t.Fatalf("ExportConversation: got path %q, want %q", gotPath, wantExportPath)
 	}
 
-	if _, err := cli.Conversations().SendChatMessage(context.Background(), rawID, "hello"); err != nil {
+	if _, err := cli.Conversations().SendChatMessage(context.Background(), conversationID, "hello"); err != nil {
 		t.Fatalf("SendChatMessage returned error: %v", err)
 	}
-	wantMessagesPath := "/api/conversations/1%2Ffoo%3Fx=1/messages"
+	wantMessagesPath := "/api/conversations/1/messages"
 	if gotPath != wantMessagesPath {
 		t.Fatalf("SendChatMessage: got path %q, want %q", gotPath, wantMessagesPath)
 	}
 
-	if _, err := cli.Conversations().StreamChatMessage(context.Background(), rawID, "hello", nil); err != nil {
+	if _, err := cli.Conversations().StreamChatMessage(context.Background(), conversationID, "hello", nil); err != nil {
 		t.Fatalf("StreamChatMessage returned error: %v", err)
 	}
-	wantStreamPath := "/api/conversations/1%2Ffoo%3Fx=1/messages/stream"
+	wantStreamPath := "/api/conversations/1/messages/stream"
 	if gotPath != wantStreamPath {
 		t.Fatalf("StreamChatMessage: got path %q, want %q", gotPath, wantStreamPath)
 	}
 
-	const rawBookID = "2 bar?y=3"
-	wantStoriesPath := "/api/stories/2%20bar%3Fy=3/conversations"
+	const bookID = 2
+	wantStoriesPath := "/api/stories/2/conversations"
 
-	if _, err := cli.Conversations().ListConversations(context.Background(), rawBookID); err != nil {
+	if _, err := cli.Conversations().ListConversations(context.Background(), bookID); err != nil {
 		t.Fatalf("ListConversations returned error: %v", err)
 	}
 	if gotPath != wantStoriesPath {
 		t.Fatalf("ListConversations: got path %q, want %q", gotPath, wantStoriesPath)
 	}
 
-	if _, err := cli.Conversations().CreateConversation(context.Background(), rawBookID, "Title"); err != nil {
+	if _, err := cli.Conversations().CreateConversation(context.Background(), bookID, "Title"); err != nil {
 		t.Fatalf("CreateConversation returned error: %v", err)
 	}
 	if gotPath != wantStoriesPath {
 		t.Fatalf("CreateConversation: got path %q, want %q", gotPath, wantStoriesPath)
 	}
 
-	wantImportPath := "/api/stories/2%20bar%3Fy=3/conversations/import"
-	if _, err := cli.Conversations().ImportConversation(context.Background(), rawBookID, UploadFile{Filename: "import.json", Reader: strings.NewReader(`{}`)}); err != nil {
+	wantImportPath := "/api/stories/2/conversations/import"
+	if _, err := cli.Conversations().ImportConversation(context.Background(), bookID, UploadFile{Filename: "import.json", Reader: strings.NewReader(`{}`)}); err != nil {
 		t.Fatalf("ImportConversation returned error: %v", err)
 	}
 	if gotPath != wantImportPath {
@@ -632,11 +571,11 @@ func TestSendTurn(t *testing.T) {
 
 	t.Run("creates a conversation for a book, then sends", func(t *testing.T) {
 		paths = nil
-		result, err := conversations.SendTurn(context.Background(), TurnTarget{BookID: "5", Title: "Lore"}, "Hi", nil)
+		result, err := conversations.SendTurn(context.Background(), TurnTarget{BookID: 5, Title: "Lore"}, "Hi", nil)
 		if err != nil {
 			t.Fatalf("SendTurn returned error: %v", err)
 		}
-		if result.ConversationID != "77" || !result.Created || result.Response.Message.Content != "Reply" {
+		if result.ConversationID != 77 || !result.Created || result.Response.Message.Content != "Reply" {
 			t.Fatalf("unexpected result: %+v", result)
 		}
 		want := []string{"POST /api/stories/5/conversations", "POST /api/conversations/77/messages"}
@@ -648,7 +587,7 @@ func TestSendTurn(t *testing.T) {
 	t.Run("streams when onToken is set", func(t *testing.T) {
 		paths = nil
 		var tokens strings.Builder
-		result, err := conversations.SendTurn(context.Background(), TurnTarget{BookID: "5", Title: "Lore"}, "Hi", func(s string) { tokens.WriteString(s) })
+		result, err := conversations.SendTurn(context.Background(), TurnTarget{BookID: 5, Title: "Lore"}, "Hi", func(s string) { tokens.WriteString(s) })
 		if err != nil {
 			t.Fatalf("SendTurn returned error: %v", err)
 		}
@@ -662,11 +601,12 @@ func TestSendTurn(t *testing.T) {
 
 	t.Run("uses an existing conversation without creating one", func(t *testing.T) {
 		paths = nil
-		result, err := conversations.SendTurn(context.Background(), TurnTarget{BookID: "5", ConversationID: "42"}, "Hi", nil)
+		id := 42
+		result, err := conversations.SendTurn(context.Background(), TurnTarget{BookID: 5, ConversationID: &id}, "Hi", nil)
 		if err != nil {
 			t.Fatalf("SendTurn returned error: %v", err)
 		}
-		if result.ConversationID != "42" || result.Created {
+		if result.ConversationID != 42 || result.Created {
 			t.Fatalf("unexpected result: %+v", result)
 		}
 		if len(paths) != 1 || paths[0] != "POST /api/conversations/42/messages" {
@@ -675,19 +615,20 @@ func TestSendTurn(t *testing.T) {
 	})
 
 	t.Run("keeps the conversation ID when the send fails", func(t *testing.T) {
-		result, err := conversations.SendTurn(context.Background(), TurnTarget{ConversationID: "13"}, "Hi", nil)
+		id := 13
+		result, err := conversations.SendTurn(context.Background(), TurnTarget{ConversationID: &id}, "Hi", nil)
 		if err == nil || !strings.Contains(err.Error(), "Upstream LLM error") {
 			t.Fatalf("expected upstream error, got %v", err)
 		}
-		if result.ConversationID != "13" {
+		if result.ConversationID != 13 {
 			t.Fatalf("expected conversation ID 13, got %+v", result)
 		}
 	})
 
 	t.Run("returns no conversation ID when creation fails", func(t *testing.T) {
 		paths = nil
-		result, err := conversations.SendTurn(context.Background(), TurnTarget{BookID: "404"}, "Hi", nil)
-		if err == nil || result.ConversationID != "" || result.Created {
+		result, err := conversations.SendTurn(context.Background(), TurnTarget{BookID: 404}, "Hi", nil)
+		if err == nil || result.ConversationID != 0 || result.Created {
 			t.Fatalf("expected creation failure without conversation ID, got result=%+v err=%v", result, err)
 		}
 		if len(paths) != 1 {

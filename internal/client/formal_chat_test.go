@@ -26,23 +26,27 @@ func TestFormalChatRetainsCreatedConversation(t *testing.T) {
 			if stream {
 				callback = func(string) {}
 			}
-			result, err := New(server.URL, "", server.Client()).Conversations().SendTurn(context.Background(), TurnTarget{BookID: "5"}, "hello", callback)
+			result, err := New(server.URL, "", server.Client()).Conversations().SendTurn(context.Background(), TurnTarget{BookID: 5}, "hello", callback)
 			suffix := ""
 			if stream {
 				suffix = "/stream"
 			}
-			if err == nil || !result.Created || result.ConversationID != "77" || !reflect.DeepEqual(paths, []string{"/api/stories/5/conversations", "/api/conversations/77/messages" + suffix}) {
+			if err == nil || !result.Created || result.ConversationID != 77 || !reflect.DeepEqual(paths, []string{"/api/stories/5/conversations", "/api/conversations/77/messages" + suffix}) {
 				t.Fatalf("created turn not retained after send failure: result=%+v err=%v requests=%v", result, err, paths)
 			}
 		})
 	}
-	t.Run("whitespace skips creation but fails validation", func(t *testing.T) {
-		calls := 0
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++ }))
+	t.Run("explicit zero skips creation", func(t *testing.T) {
+		var paths []string
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			paths = append(paths, r.URL.Path)
+			fmt.Fprint(w, `{"model":"m"}`)
+		}))
 		defer server.Close()
-		result, err := New(server.URL, "", server.Client()).Conversations().SendTurn(context.Background(), TurnTarget{ConversationID: "  "}, "hello", nil)
-		if err == nil || result.Created || result.ConversationID != "  " || calls != 0 {
-			t.Fatalf("result=%+v err=%v calls=%d", result, err, calls)
+		id := 0
+		result, err := New(server.URL, "", server.Client()).Conversations().SendTurn(context.Background(), TurnTarget{ConversationID: &id}, "hello", nil)
+		if err != nil || result.Created || result.ConversationID != 0 || !reflect.DeepEqual(paths, []string{"/api/conversations/0/messages"}) {
+			t.Fatalf("result=%+v err=%v paths=%v", result, err, paths)
 		}
 	})
 	t.Run("zero created id is sent", func(t *testing.T) {
@@ -56,8 +60,8 @@ func TestFormalChatRetainsCreatedConversation(t *testing.T) {
 			fmt.Fprint(w, `{"model":"m"}`)
 		}))
 		defer server.Close()
-		result, err := New(server.URL, "", server.Client()).Conversations().SendTurn(context.Background(), TurnTarget{BookID: "5"}, "hello", nil)
-		if err != nil || !result.Created || result.ConversationID != "0" || !reflect.DeepEqual(paths, []string{"/api/stories/5/conversations", "/api/conversations/0/messages"}) {
+		result, err := New(server.URL, "", server.Client()).Conversations().SendTurn(context.Background(), TurnTarget{BookID: 5}, "hello", nil)
+		if err != nil || !result.Created || result.ConversationID != 0 || !reflect.DeepEqual(paths, []string{"/api/stories/5/conversations", "/api/conversations/0/messages"}) {
 			t.Fatalf("result=%+v err=%v paths=%v", result, err, paths)
 		}
 	})

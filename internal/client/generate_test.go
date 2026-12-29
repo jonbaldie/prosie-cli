@@ -43,7 +43,7 @@ func TestContinue(t *testing.T) {
 		defer server.Close()
 
 		cli := New(server.URL, "test-token", server.Client())
-		res, err := cli.Generation().Continue(context.Background(), "101", ContinueParams{Persist: true})
+		res, err := cli.Generation().Continue(context.Background(), 101, ContinueParams{Persist: true})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -77,7 +77,7 @@ func TestContinue(t *testing.T) {
 		defer server.Close()
 
 		cli := New(server.URL, "test-token", server.Client())
-		res, err := cli.Generation().Continue(context.Background(), "101", ContinueParams{Persist: false})
+		res, err := cli.Generation().Continue(context.Background(), 101, ContinueParams{Persist: false})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -99,7 +99,7 @@ func TestContinue(t *testing.T) {
 		defer server.Close()
 
 		cli := New(server.URL, "test-token", server.Client())
-		_, err := cli.Generation().Continue(context.Background(), "101", ContinueParams{
+		_, err := cli.Generation().Continue(context.Background(), 101, ContinueParams{
 			Persist:     true,
 			Instruction: "Close the story.",
 			WordTarget:  750,
@@ -126,7 +126,7 @@ func TestContinue(t *testing.T) {
 		defer server.Close()
 
 		cli := New(server.URL, "test-token", server.Client())
-		_, err := cli.Generation().Continue(context.Background(), "999", ContinueParams{Persist: true})
+		_, err := cli.Generation().Continue(context.Background(), 999, ContinueParams{Persist: true})
 		if err == nil {
 			t.Fatal("expected error, got nil")
 		}
@@ -166,7 +166,7 @@ func TestStreamContinue(t *testing.T) {
 
 		cli := New(server.URL, "test-token", server.Client())
 		var tokens []string
-		res, err := cli.Generation().StreamContinue(context.Background(), "101", ContinueParams{Persist: true}, func(tok string) {
+		res, err := cli.Generation().StreamContinue(context.Background(), 101, ContinueParams{Persist: true}, func(tok string) {
 			tokens = append(tokens, tok)
 		})
 		if err != nil {
@@ -189,7 +189,7 @@ func TestStreamContinue(t *testing.T) {
 		defer server.Close()
 
 		cli := New(server.URL, "test-token", server.Client())
-		_, err := cli.Generation().StreamContinue(context.Background(), "101", ContinueParams{Persist: true}, nil)
+		_, err := cli.Generation().StreamContinue(context.Background(), 101, ContinueParams{Persist: true}, nil)
 		if err == nil {
 			t.Fatal("expected error, got nil")
 		}
@@ -223,7 +223,7 @@ func TestStreamContinue(t *testing.T) {
 
 		go func() {
 			defer wg.Done()
-			_, streamErr = cli.Generation().StreamContinue(ctx, "101", ContinueParams{Persist: true}, func(tok string) {
+			_, streamErr = cli.Generation().StreamContinue(ctx, 101, ContinueParams{Persist: true}, func(tok string) {
 				cancel() // Cancel when first token arrives
 			})
 		}()
@@ -251,7 +251,7 @@ func TestCancelContinue(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "test-token", server.Client())
-	err := cli.Generation().CancelContinue(context.Background(), "101")
+	err := cli.Generation().CancelContinue(context.Background(), 101)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -282,7 +282,7 @@ func TestRejectContinuation(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "test-token", server.Client())
-	chapter, err := cli.Generation().RejectContinuation(context.Background(), "101")
+	chapter, err := cli.Generation().RejectContinuation(context.Background(), 101)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -313,7 +313,7 @@ func TestUndoRewrite(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "test-token", server.Client())
-	chapter, err := cli.Generation().UndoRewrite(context.Background(), "101")
+	chapter, err := cli.Generation().UndoRewrite(context.Background(), 101)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -358,7 +358,7 @@ func TestRewrite(t *testing.T) {
 		Action:    "tighten",
 		Persist:   true,
 	}
-	res, err := cli.Generation().Rewrite(context.Background(), "101", params)
+	res, err := cli.Generation().Rewrite(context.Background(), 101, params)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -395,7 +395,7 @@ func TestStreamRewrite(t *testing.T) {
 		Instruction: "Make it more active",
 		Persist:     false,
 	}
-	res, err := cli.Generation().StreamRewrite(context.Background(), "101", params, func(tok string) {
+	res, err := cli.Generation().StreamRewrite(context.Background(), 101, params, func(tok string) {
 		tokens = append(tokens, tok)
 	})
 	if err != nil {
@@ -428,7 +428,7 @@ func TestSummarize(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "test-token", server.Client())
-	res, err := cli.Generation().Summarize(context.Background(), "101", SummarizeParams{Persist: true})
+	res, err := cli.Generation().Summarize(context.Background(), 101, SummarizeParams{Persist: true})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

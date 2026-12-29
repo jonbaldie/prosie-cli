@@ -54,7 +54,7 @@ func TestArgumentCountErrorsPrecedeSideEffects(t *testing.T) {
 type failOnRead struct{ t *testing.T }
 
 func (r failOnRead) Read([]byte) (int, error) {
-	r.t.Error("command read standard input before rejecting argument count")
+	r.t.Error("command read standard input before rejecting invalid arguments")
 	return 0, io.EOF
 }
 
@@ -120,6 +120,14 @@ func TestChatAcceptsVariableArgumentCounts(t *testing.T) {
 					if code != 0 || errOut.Len() != 0 || !strings.Contains(out.String(), "Reply") {
 						t.Fatalf("exit=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
 					}
+					if jsonMode {
+						var result struct {
+							ConversationID int `json:"conversation_id"`
+						}
+						if err := json.Unmarshal(out.Bytes(), &result); err != nil || result.ConversationID != 777 {
+							t.Fatalf("expected numeric conversation_id 777, got %q", out.String())
+						}
+					}
 					if content != "hello from the book" {
 						t.Errorf("API received content %q", content)
 					}
@@ -133,5 +141,48 @@ func TestChatAcceptsVariableArgumentCounts(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+func TestInvalidResourceIDsPrecedeSideEffects(t *testing.T) {
+	for _, tc := range []struct {
+		args     []string
+		resource string
+	}{
+		{[]string{"chat", "list", ""}, "book"},
+		{[]string{"chat", "show", ""}, "conversation"},
+		{[]string{"chat", "export", ""}, "conversation"},
+		{[]string{"chat", "delete", ""}, "conversation"},
+		{[]string{"chat", "retry", " "}, "conversation"},
+		{[]string{"chat", "send", "", "hello"}, "book"},
+		{[]string{"chat", "show", "1/foo?x=1"}, "conversation"},
+		{[]string{"chat", "export", "draft-7", "--json"}, "conversation"},
+		{[]string{"chat", "delete", "draft-7", "-y", "--json"}, "conversation"},
+		{[]string{"chat", "retry", "part/42"}, "conversation"},
+		{[]string{"chat", "send", "2 bar?y=3", "hello"}, "book"},
+		{[]string{"chat", "send", "-c", "draft-7", "hello"}, "conversation"},
+		{[]string{"chat", "stream", "--conversation", "  ", "hello"}, "conversation"},
+		{[]string{"chat", "send", "--conversation=", "5", "hello"}, "conversation"},
+		{[]string{"chat", "import", "", "-"}, "book"},
+		{[]string{"chapter", "show", "-"}, "chapter"},
+		{[]string{"chapter", "delete", "draft-7"}, "chapter"},
+		{[]string{"chapter", "reorder", "7", "-", "1,2"}, "chapter"},
+		{[]string{"chapter", "reorder", "5", "2,draft-7"}, "chapter"},
+		{[]string{"generate", "continue", "draft-7", "--json"}, "chapter"},
+		{[]string{"generate", "rewrite", "draft-7", "--selection-file", "-", "--prompt", "edit"}, "chapter"},
+		{[]string{"generate", "summarize", "99999999999999999999999999"}, "chapter"},
+	} {
+		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
+			_, cfg, httpClient := setupTestChatEnv(t, func(w http.ResponseWriter, r *http.Request) {
+				t.Errorf("unexpected request: %s %s", r.Method, r.URL)
+				w.WriteHeader(http.StatusBadRequest)
+			})
+			cmd, out, errOut := newTestRootCmd(cfg, httpClient)
+			cmd.In = failOnRead{t: t}
+			code := cmd.Execute(tc.args)
+			if code != 1 || out.Len() != 0 || !strings.Contains(errOut.String(), "invalid "+tc.resource+" ID") {
+				t.Errorf("exit=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
+			}
+		})
 	}
 }

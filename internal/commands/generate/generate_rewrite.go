@@ -24,14 +24,12 @@ func executeGenerateRewrite(c *command.Environment, args []string) int {
 	streamFlag := fs.Bool("stream", false, "Stream rewrite tokens in real time")
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	id, _, err := command.ParseResourceArgs(fs, args, "chapter", command.Args{
 		Min: 1, Max: 1, Usage: "prosie generate rewrite <chapter-id> [flags]", Missing: "chapter ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printGenerateRewriteHelp)
 	}
-
-	id := posArgs[0]
 
 	params, err := rewriteInput(c, *selectionFlag, *selectionFileFlag, *promptFlag, *instructionFlag, *actionFlag, *persistFlag)
 	if err != nil {
@@ -116,7 +114,7 @@ func rewriteSelection(c *command.Environment, selection, filePath string) (strin
 	return selection, nil
 }
 
-func streamRewrite(c *command.Environment, generation *client.Generation, ctx context.Context, id string, params client.RewriteParams) int {
+func streamRewrite(c *command.Environment, generation *client.Generation, ctx context.Context, id int, params client.RewriteParams) int {
 	output := newTokenOutput(c.Out)
 	res, err := generation.StreamRewrite(ctx, id, params, output.write)
 	if err != nil {
