@@ -1,6 +1,6 @@
 # CLI input, dispatch, output and deletion
 
-Source sync commit: `3dd1171b29bd4dccc8c4e995438f658f18b818b1`. Inventory: S01, S02, S03, S06, S07. These are bounded protocol models, not proofs of arbitrary Go execution.
+Source sync commit: `fbbe76db00cc7f07345530d5959ff8bffc113be5`. Inventory: S01, S02, S03, S06, S07. These are bounded protocol models, not proofs of arbitrary Go execution.
 
 | ID | Model | Retained state and checked rule |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ S01 covers `internal/command/dispatch.go:Dispatch` and the orchestration boundar
 
 S03 maps `Write`, `Return` and `Done` to `internal/cmd/root.go:outputWriter.Write` and the final result selection in `RootCmd.Execute`. Short-write and returned-error classes differ. The current registered handlers return 0 or 1. A nonzero handler result is retained; an output error changes a zero result to 1. Return selection is modeled but not a separately mutation-backed invariant. The real reset test executes the root twice; the latch test calls the actual writer and checks its returned error and underlying call count.
 
-S06 maps `ValidateDelete` to parsing and ID validation in the callers; `Confirm` to `internal/command/confirmation.go:ConfirmDeletion`; and `Authenticate`, `Delete`, `ReportDelete` to `internal/command/delete.go:ExecuteDelete`. Validation outcomes are input classes. Confirmation normalizes the first scanned answer; empty/refusal, EOF and scan error do not approve. `--yes` skips the prompt. `invoked` records the local callback call. `deleted` records only its nil error, **not** independently observed server deletion. A callback error may follow a server effect. A later report failure does not roll back the callback.
+S06 maps `ValidateDelete` to parsing and ID validation in the callers, including `ParseResourceArgs` for chat and chapter IDs; `Confirm` to `internal/command/confirmation.go:ConfirmDeletion`; and `Authenticate`, `Delete`, `ReportDelete` to `internal/command/delete.go:ExecuteDelete`. Validation outcomes are input classes. Confirmation normalizes the first scanned answer; empty/refusal, EOF and scan error do not approve. `--yes` skips the prompt. `invoked` records the local callback call. `deleted` records only its nil error, **not** independently observed server deletion. A callback error may follow a server effect. A later report failure does not roll back the callback.
 
 S07 covers `internal/command/content.go:ReadContent`, `internal/command/input.go:ChapterInput`, `internal/commands/chapter/input.go:params`, and acquisition/validation in `internal/commands/generate/generate_rewrite.go`. Data classes are empty, whitespace-only or nonblank; path classes are empty, file or stdin. Patch omission is not the same as an explicit empty field. JSON field encoding and text normalization are transformations observed at the boundary, not extra machines.
 

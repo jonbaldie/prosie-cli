@@ -1,6 +1,6 @@
 # S02: argument scanning and presence
 
-Source checked at `3dd1171b29bd4dccc8c4e995438f658f18b818b1`: `internal/command/args.go` (`splitArgs`, `flagNeedsValue`, `ParseFlagsAndArgs`, `Args.Validate`) and `internal/command/input.go` (`VisitedFlags`, `Provided`).
+Source checked at `fbbe76db00cc7f07345530d5959ff8bffc113be5`: `internal/command/args.go` (`splitArgs`, `flagNeedsValue`, `ParseFlagsAndArgs`, `Args.Validate`) and `internal/command/input.go` (`VisitedFlags`, `Provided`).
 
 `input` is a sequence of at most three tokens. The alphabet has a positional value, `-`, `--`, a string flag with or without an explicit empty value, a boolean flag with and without explicit false, an unknown flag, and help. `ScanStep` follows the scan index, keeps flag and positional lists separately, consumes the next token for a value flag even if it is `--`, and records a missing final value. `FinishScan` adds the parser boundary only when the positional list is nonempty and the value is not missing. `Scan` is an independent recursive description of the expected complete split. `ScannerRetention` compares all three outputs: a flag value must not be lost or scanned again, and positionals must stay in order.
 

@@ -11,10 +11,10 @@ A failed upload copy must not produce a request, and an opened upload file must 
 
 Coverage: `internal/client/upload.go` (`UploadFile.postRequest`, `encode`); `internal/command/upload.go` (`OpenUpload`); `internal/command/export.go` (`WriteExportFile`, `ExportProse`); book and chat import handlers and book, chapter and chat export handlers under `internal/commands/`. The assertions cover copy failure, upload file cleanup, file replacement failure, and chat file-versus-stdout routing, not every behavior in those paths. See `verification/state-machines/transfers/README.md` for mappings and limitations.
 
-Last synced to `3dd1171b29bd4dccc8c4e995438f658f18b818b1`. From the repository root inspect changes with:
+Last synced to `fbbe76db00cc7f07345530d5959ff8bffc113be5`. From the repository root inspect changes with:
 
 ```sh
-git diff 3dd1171b29bd4dccc8c4e995438f658f18b818b1 -- internal/client/upload.go internal/command/upload.go internal/command/export.go internal/commands/book/book_import.go internal/commands/chat/chat_import.go internal/commands/book/book_export.go internal/commands/chapter/chapter_export.go internal/commands/chat/chat_export.go
+git diff fbbe76db00cc7f07345530d5959ff8bffc113be5 -- internal/client/upload.go internal/command/upload.go internal/command/export.go internal/commands/book/book_import.go internal/commands/chat/chat_import.go internal/commands/book/book_export.go internal/commands/chapter/chapter_export.go internal/commands/chat/chat_export.go
 python3 verification/state-machines/verify.py transfers
 python3 verification/state-machines/verify.py transfers --self-test
 ```
