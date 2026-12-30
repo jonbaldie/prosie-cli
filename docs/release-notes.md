@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Credentials and export files (#151, #152, #153, #154)
+
+Set `PROSIE_API_URL` to the final HTTPS origin. HTTP works only for loopback. Redirects and device approval must stay on the same origin. Use `auth login --token-stdin` to keep credentials out of the process list.
+
+New exports use mode 0600. Existing files retain their permissions. Use a regular file or `/dev/stdout` for output. Other device files and symbolic links are refused.
+
 ### Positional argument limits (#95)
 
 Commands with fixed argument counts now reject extra positional arguments. They exit with code 1 and write an error and usage text to standard error before any API request, confirmation prompt, or file input.

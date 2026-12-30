@@ -12,9 +12,6 @@ import (
 
 // Replace preserves regular file modes and rejects symbolic link destinations.
 func Replace(path string, data []byte, mode fs.FileMode) error {
-	if path == "/dev/stdout" {
-		return os.WriteFile(path, data, mode)
-	}
 	info, err := os.Lstat(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return replaceRegular(path, data, mode)

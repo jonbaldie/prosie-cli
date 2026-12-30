@@ -448,3 +448,22 @@ func TestAuthSubcommandHelp(t *testing.T) {
 		})
 	}
 }
+
+func TestTokenStdinRejectsInvalidInput(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		extra []string
+	}{
+		{"", nil}, {"   \n", nil}, {"stdin-token", []string{"--token", "arg-token"}},
+	} {
+		root, out, stderr := newTestRootCmd(filepath.Join(t.TempDir(), "config"), &http.Client{Transport: deleteTransport(func(*http.Request) (*http.Response, error) {
+			t.Fatal("unexpected request")
+			return nil, nil
+		})})
+		root.In = strings.NewReader(tc.input)
+		code := root.Execute(append([]string{"auth", "login", "--token-stdin"}, tc.extra...))
+		if code != 1 || out.Len() != 0 || stderr.Len() == 0 || strings.Contains(stderr.String(), "arg-token") || strings.Contains(stderr.String(), "stdin-token") {
+			t.Fatalf("code=%d out=%q err=%q", code, out, stderr)
+		}
+	}
+}
