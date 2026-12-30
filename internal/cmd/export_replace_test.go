@@ -100,3 +100,25 @@ func TestFailedExportKeepsPreviousFile(t *testing.T) {
 		})
 	}
 }
+
+func TestExportToRedirectedStdout(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "export bytes\n")
+	}))
+	defer server.Close()
+	output, err := os.CreateTemp(t.TempDir(), "stdout")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer output.Close()
+	child := exec.Command(os.Args[0], "-test.run=^TestExportWriteLimitHelper$")
+	child.Env = append(os.Environ(), "PROSIE_TEST_EXPORT_CHILD=1", "PROSIE_TEST_RESOURCE=book", "PROSIE_TEST_OUTPUT=/dev/stdout", "PROSIE_API_URL="+server.URL, "PROSIE_API_TOKEN=fixture-token", "PROSIE_CONFIG_PATH="+filepath.Join(t.TempDir(), "absent.json"))
+	child.Stdout = output
+	if err := child.Run(); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(output.Name())
+	if err != nil || !bytes.HasPrefix(data, []byte("export bytes\n{")) {
+		t.Fatalf("output=%q err=%v", data, err)
+	}
+}

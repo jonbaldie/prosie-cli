@@ -10,52 +10,19 @@ import (
 	"path/filepath"
 )
 
-// Replace writes a complete file before replacing path. It follows symbolic
-// links, keeps existing regular-file permissions, and uses mode for new files.
-// Non-regular destinations are written in place. The temporary file is synced
-// before publication; the directory is not synced for power-loss protection.
+// Replace preserves regular file modes and rejects symbolic link destinations.
 func Replace(path string, data []byte, mode fs.FileMode) error {
-	// Stat follows device links such as Linux /proc/self/fd links. These must
-	// be opened through the original path, not resolved as ordinary links.
-	info, err := os.Stat(path)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return err
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return replaceRegular(path, data, mode)
 	}
-	if err == nil {
-		if !info.Mode().IsRegular() {
-			return os.WriteFile(path, data, mode)
-		}
-		mode = info.Mode().Perm()
-	}
-	target, err := resolveLinks(path)
 	if err != nil {
 		return err
 	}
-	return replaceRegular(target, data, mode)
-}
-
-func resolveLinks(path string) (string, error) {
-	for range 40 {
-		info, err := os.Lstat(path)
-		if errors.Is(err, os.ErrNotExist) {
-			return path, nil
-		}
-		if err != nil {
-			return "", err
-		}
-		if info.Mode()&os.ModeSymlink == 0 {
-			return path, nil
-		}
-		link, err := os.Readlink(path)
-		if err != nil {
-			return "", err
-		}
-		if !filepath.IsAbs(link) {
-			link = filepath.Join(filepath.Dir(path), link)
-		}
-		path = link
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("export destination must be a regular file: %s", path)
 	}
-	return "", fmt.Errorf("too many symbolic links at %s", path)
+	return replaceRegular(path, data, info.Mode().Perm())
 }
 
 func replaceRegular(path string, data []byte, mode fs.FileMode) error {

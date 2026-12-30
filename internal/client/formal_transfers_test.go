@@ -13,7 +13,7 @@ type formalTransferBadReader struct{}
 func (formalTransferBadReader) Read([]byte) (int, error) { return 0, errors.New("input failed") }
 
 func TestFormalTransfersUpload(t *testing.T) {
-	c := New("http://example.invalid", "", nil)
+	c := New("https://example.invalid", "", nil)
 	for _, tc := range []struct {
 		name      string
 		reader    io.Reader
