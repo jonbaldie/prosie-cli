@@ -56,7 +56,7 @@ func TestFormalAuthLogoutRetainsEnvironmentToken(t *testing.T) {
 	}
 	t.Setenv("PROSIE_API_TOKEN", "env-token")
 	t.Setenv("PROSIE_API_URL", server.URL)
-	if _, err := Logout(path); err != nil {
+	if _, err := Logout(context.Background(), path, nil); err != nil {
 		t.Fatal(err)
 	}
 	status, err := InspectStatus(context.Background(), path, server.Client())
