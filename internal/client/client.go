@@ -68,15 +68,15 @@ type Client struct {
 
 // New creates a new API client configured with the given base URL and token.
 func New(baseURL, token string, httpClient *http.Client) *Client {
-	if httpClient == nil {
-		httpClient = &http.Client{
-			Timeout: 30 * time.Second,
-		}
+	configured := http.Client{Timeout: 30 * time.Second}
+	if httpClient != nil {
+		configured = *httpClient
 	}
+	configured.CheckRedirect = restrictRedirects(configured.CheckRedirect)
 	return &Client{
 		BaseURL:    strings.TrimRight(baseURL, "/"),
 		Token:      token,
-		HTTPClient: httpClient,
+		HTTPClient: &configured,
 		UserAgent:  "prosie-cli/" + version.Version,
 	}
 }
