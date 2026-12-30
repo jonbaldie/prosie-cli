@@ -1,0 +1,28 @@
+prosie-cli   1ba69216bf3f3246f51719d560b6df748529e150
+go test ./internal/cmd   |   umask 077
+--- PASS: TestAuthLogoutRemovesSymbolicLinkTarget (0.00s)
+--- PASS: TestAuthLogoutDanglingSymlinkExitsZero (0.00s)
+--- PASS: TestAuthLogoutMissingFileExitsZero (0.00s)
+--- PASS: TestAuthLogoutSymbolicLinkLoopFails (0.00s)
+--- PASS: TestAuthLogout (0.01s)
+--- PASS: TestLogoutRevokesOnlySavedToken (0.00s)
+--- PASS: TestLogoutClearsConfigOnRevokeFailure (0.01s)
+--- PASS: TestLogoutRequiresConfirmation (0.00s)
+--- PASS: TestLogoutReportsRevokeWhenClearFails (0.01s)
+--- PASS: TestSavedLoginSurvivesReopeningAndLogout (0.01s)
+
+go test ./...
+ok  	github.com/jonbaldie/prosie-cli/internal/auth	0.339s
+ok  	github.com/jonbaldie/prosie-cli/internal/client	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/cmd	2.670s
+ok  	github.com/jonbaldie/prosie-cli/internal/command	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/commands/chat	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/commands/generate	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/config	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/filewrite	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/version	(cached)
+ok  	github.com/jonbaldie/prosie-cli/scripts	19.422s
+ok  	github.com/jonbaldie/prosie-cli/internal/config	0.254s
+make messgo   PASS
+PASS. Read this TLA+ result with /statechart.
+go build -trimpath   PASS
