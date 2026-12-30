@@ -19,7 +19,7 @@ func NormalizeExportFormat(format string) (string, error) {
 }
 
 func WriteExportFile(c *Environment, label string, id any, output string, data []byte, jsonOutput bool) int {
-	if err := filewrite.Replace(output, data, 0644); err != nil {
+	if err := filewrite.Replace(output, data, 0600); err != nil {
 		fmt.Fprintf(c.Err, "error writing to file: %v\n", err)
 		return 1
 	}

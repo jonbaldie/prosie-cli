@@ -107,6 +107,8 @@ If another session changes a chapter during generation, the API can reject the s
 
 `chapter create` and `chapter update` accept prose through `--content` or `--file`. Use `--file -` to read standard input. `generate rewrite` accepts `--selection` or `--selection-file`; use `--selection-file -` to read standard input. Do not combine non-empty inline prose with a file path. Text from each source keeps its spaces and line breaks.
 
+New export files use owner-only permissions. Existing regular files keep their permissions. Export rejects symbolic links and special files except `/dev/stdout`.
+
 Book and chapter Markdown exports keep paragraph boundaries from plain text and HTML.
 
 DOCX is binary. When you use `--format docx --json` without `--output`, `content` is standard base64 and the object includes `"encoding": "base64"`. Decode `content` to get the exact document bytes. `bytes` is the length of the decoded document. Markdown JSON output has no `encoding` field.

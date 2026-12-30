@@ -1,5 +1,7 @@
 # File storage models
 
+Current export policy (#154) rejects symlinks and special files except explicit /dev/stdout. New exports request mode 0600. The historical link model below now applies only to config. The export publication model still describes regular files after the destination check.
+
 Inventory S19 and S20 at `3dd1171b29bd4dccc8c4e995438f658f18b818b1`. These finite models do not prove the Go implementation or filesystem.
 
 ## Source mapping and scope
