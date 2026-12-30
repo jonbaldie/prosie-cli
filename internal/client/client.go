@@ -126,6 +126,20 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 	return c.HTTPClient.Do(req)
 }
 
+// RevokeCurrentToken reports whether the server confirmed revocation.
+func RevokeCurrentToken(ctx context.Context, c *Client) bool {
+	req, err := c.NewRequest(ctx, http.MethodDelete, "/api/tokens/current", nil)
+	if err != nil {
+		return false
+	}
+	resp, err := c.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	return resp.StatusCode == http.StatusNoContent
+}
+
 // CheckResponse parses non-2xx HTTP responses into an ApiError.
 func CheckResponse(resp *http.Response) error {
 	if resp.StatusCode >= 200 && resp.StatusCode <= 299 {

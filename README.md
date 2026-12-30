@@ -119,4 +119,6 @@ DOCX is binary. When you use `--format docx --json` without `--output`, `content
 
 To save a personal access token, pipe one line from your password manager into `prosie auth login --token-stdin`. The deprecated `--token` flag exposes the value in process listings and shell history.
 
+`prosie auth logout` asks the saved server to revoke the saved token, then removes the local credentials. It waits up to five seconds. Without a saved server URL, it does not send the token. It ignores environment overrides for this request and leaves `PROSIE_API_TOKEN` set. If the server cannot confirm revocation, logout still clears the local file and exits 0. It writes a warning to stderr and returns `local_only` in JSON. Check the API tokens page and revoke the token there if necessary.
+
 Use `prosie auth login --help`, `prosie auth status --help`, or `prosie auth logout --help` to see authentication options without starting an authentication action.

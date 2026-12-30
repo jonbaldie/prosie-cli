@@ -13,7 +13,7 @@ import (
 func TestAuthLogoutRemovesSymbolicLinkTarget(t *testing.T) {
 	dir := t.TempDir()
 	target := filepath.Join(dir, "real.json")
-	if err := os.WriteFile(target, []byte(`{"api_url":"https://example.test/api","token":"old-token","scopes":["read"]}`+"\n"), 0600); err != nil {
+	if err := os.WriteFile(target, []byte(`{"token":"old-token","scopes":["read"]}`+"\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	link := filepath.Join(dir, "config.json")

@@ -23,12 +23,15 @@ func executeAuthLogout(c *command.Environment, args []string) int {
 		return command.FlagError(c, err, printAuthLogoutHelp)
 	}
 
-	res, err := auth.Logout(c.ConfigPath)
+	res, err := auth.Logout(c.Ctx(), c.ConfigPath, c.HTTPClient)
 	if err != nil {
 		fmt.Fprintf(c.Err, "logout error: %v\n", err)
 		return 1
 	}
 
+	if res.Status == "local_only" {
+		fmt.Fprintln(c.Err, "Warning:", res.Message)
+	}
 	envTokenPresent := os.Getenv("PROSIE_API_TOKEN") != ""
 
 	if *jsonFlag {
@@ -41,15 +44,19 @@ func executeAuthLogout(c *command.Environment, args []string) int {
 		return 0
 	}
 
-	fmt.Fprintln(c.Out, "Logged out from Prosie.")
+	if res.Status == "local_only" {
+		fmt.Fprintln(c.Out, "Logged out from Prosie locally.")
+	} else {
+		fmt.Fprintln(c.Out, "Logged out from Prosie.")
+	}
 	if envTokenPresent {
-		fmt.Fprintln(c.Out, "Note: PROSIE_API_TOKEN is set in your environment and will continue to authenticate requests.")
+		fmt.Fprintln(c.Out, "Note: PROSIE_API_TOKEN is still set in your environment.")
 	}
 	return 0
 }
 
 func printAuthLogoutHelp(c *command.Environment) {
-	fmt.Fprint(c.Out, `Clear saved credentials. PROSIE_API_TOKEN remains active if set.
+	fmt.Fprint(c.Out, `Revoke the saved token and clear local credentials. Leave PROSIE_API_TOKEN unchanged.
 
 Usage:
   prosie auth logout [flags]

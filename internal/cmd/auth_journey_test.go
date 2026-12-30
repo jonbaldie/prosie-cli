@@ -16,6 +16,10 @@ import (
 // A saved login must remain usable by a new invocation, and logout must remove it.
 func TestSavedLoginSurvivesReopeningAndLogout(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "DELETE" && r.URL.Path == "/api/tokens/current" && r.Header.Get("Authorization") == "Bearer saved-token" {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
 		if r.Method != "GET" || r.URL.Path != "/api/user" || r.Header.Get("Authorization") != "Bearer saved-token" {
 			http.Error(w, "unexpected authentication request", http.StatusUnauthorized)
 			return

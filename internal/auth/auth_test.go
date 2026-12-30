@@ -237,11 +237,11 @@ func TestLogout(t *testing.T) {
 		t.Fatalf("failed to save config: %v", err)
 	}
 
-	res, err := Logout(cfgPath)
+	res, err := Logout(context.Background(), cfgPath, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if res.Status != "logged_out" {
+	if res.Status != "local_only" {
 		t.Fatalf("unexpected status: %s", res.Status)
 	}
 
