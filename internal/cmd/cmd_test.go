@@ -111,6 +111,9 @@ func TestAuthLoginWithToken(t *testing.T) {
 		if code != 0 {
 			t.Fatalf("expected exit code 0, got %d. stderr: %s", code, errOut.String())
 		}
+		if !strings.Contains(errOut.String(), "--token-stdin") || strings.Contains(errOut.String(), "valid-pat-token") {
+			t.Fatalf("expected a safe migration warning, got %q", errOut.String())
+		}
 		if !strings.Contains(out.String(), "Logged in as Jane Developer") {
 			t.Fatalf("unexpected stdout: %s", out.String())
 		}

@@ -38,7 +38,7 @@ func TestLoginReplacesPermissiveConfigWithPrivateFile(t *testing.T) {
 	t.Setenv("PROSIE_API_TOKEN", "")
 
 	for name, args := range map[string][]string{
-		"token":  {"auth", "login", "--token", "new-token", "--json"},
+		"token":  {"auth", "login", "--token-stdin", "--json"},
 		"device": {"auth", "login", "--no-browser", "--json"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -51,6 +51,7 @@ func TestLoginReplacesPermissiveConfigWithPrivateFile(t *testing.T) {
 				t.Fatal(err)
 			}
 			root := cmd.NewRootCmd()
+			root.In = bytes.NewBufferString("new-token\n")
 			out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 			root.Out, root.Err, root.ConfigPath, root.HTTPClient = out, errOut, cfg, server.Client()
 			if code := root.Execute(args); code != 0 || errOut.Len() != 0 {

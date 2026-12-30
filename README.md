@@ -111,4 +111,6 @@ Book and chapter Markdown exports keep paragraph boundaries from plain text and 
 
 DOCX is binary. When you use `--format docx --json` without `--output`, `content` is standard base64 and the object includes `"encoding": "base64"`. Decode `content` to get the exact document bytes. `bytes` is the length of the decoded document. Markdown JSON output has no `encoding` field.
 
+To save a personal access token, pipe one line from your password manager into `prosie auth login --token-stdin`. The deprecated `--token` flag exposes the value in process listings and shell history.
+
 Use `prosie auth login --help`, `prosie auth status --help`, or `prosie auth logout --help` to see authentication options without starting an authentication action.
