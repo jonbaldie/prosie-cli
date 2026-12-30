@@ -94,3 +94,24 @@ func TestLogoutReportsRevokeWhenClearFails(t *testing.T) {
 		t.Fatalf("code=%d out=%s err=%s", code, out, stderr)
 	}
 }
+
+func TestLogoutDoesNotFollowRedirects(t *testing.T) {
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		if r.Method == http.MethodDelete {
+			http.Redirect(w, r, "/unrelated", http.StatusFound)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := config.Save(path, &config.Config{ApiURL: server.URL, Token: "saved"}); err != nil {
+		t.Fatal(err)
+	}
+	root, out, stderr := newTestRootCmd(path, server.Client())
+	if code := root.Execute([]string{"auth", "logout", "--json"}); code != 0 || calls.Load() != 1 || !strings.Contains(out.String(), "local_only") || !strings.Contains(stderr.String(), "revoke") {
+		t.Fatalf("code=%d calls=%d out=%s err=%s", code, calls.Load(), out, stderr)
+	}
+}

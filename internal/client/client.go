@@ -132,7 +132,9 @@ func RevokeCurrentToken(ctx context.Context, c *Client) bool {
 	if err != nil {
 		return false
 	}
-	resp, err := c.Do(req)
+	direct := *c.HTTPClient
+	direct.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	resp, err := direct.Do(req)
 	if err != nil {
 		return false
 	}
