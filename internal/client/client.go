@@ -104,6 +104,9 @@ func (c *Client) newRequest(ctx context.Context, method, path string, body io.Re
 		return nil, err
 	}
 
+	if !safeAPIURL(req.URL) {
+		return nil, fmt.Errorf("API URL must use HTTPS or loopback HTTP and contain no user information")
+	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.UserAgent)
 

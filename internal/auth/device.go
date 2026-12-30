@@ -96,6 +96,9 @@ func RequestDeviceCode(ctx context.Context, cli *client.Client, clientID, scopes
 		return nil, fmt.Errorf("failed to parse device authorization response: %w", err)
 	}
 
+	if !cli.IsAPIOrigin(dcr.VerificationURLFull()) {
+		return nil, fmt.Errorf("verification URL must use the API origin")
+	}
 	if dcr.Interval <= 0 {
 		dcr.Interval = 5
 	}

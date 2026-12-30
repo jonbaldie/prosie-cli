@@ -77,7 +77,7 @@ func TestFormalAuthCancelledBeforePolling(t *testing.T) {
 	})}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	token, err := PollForToken(ctx, client.New("http://example.invalid", "", httpClient), "", "code", time.Millisecond, time.Second)
+	token, err := PollForToken(ctx, client.New("https://example.invalid", "", httpClient), "", "code", time.Millisecond, time.Second)
 	if err != context.Canceled || token != nil || calls != 0 {
 		t.Fatalf("cancelled poll: token=%+v err=%v calls=%d", token, err, calls)
 	}

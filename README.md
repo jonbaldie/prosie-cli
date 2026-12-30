@@ -36,6 +36,8 @@ Alternatively, set an environment variable:
 export PROSIE_API_TOKEN="your_personal_access_token"
 ```
 
+Use HTTPS for `PROSIE_API_URL`. For local development, HTTP also works with `localhost` or a loopback IP address. The browser approval URL must use the same scheme, host and port as the API.
+
 ## Usage
 
 Commands reject extra positional arguments with exit code 1 before they send an API request. For example, `prosie book delete 1 2 3` does not delete any books. Use one command for each book. `chapter reorder`, `chat send`, and `chat stream` still accept variable argument counts. See [release notes](docs/release-notes.md).

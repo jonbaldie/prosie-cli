@@ -170,8 +170,8 @@ func TestAuthLoginDeviceFlow(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(auth.DeviceCodeResponse{
 				DeviceCode:              "dev-oauth-code",
 				UserCode:                "FLOW-1234",
-				VerificationURI:         "https://example.com/oauth/device",
-				VerificationURIComplete: "https://example.com/oauth/device?user_code=FLOW-1234",
+				VerificationURI:         "http://" + r.Host + "/oauth/device",
+				VerificationURIComplete: "http://" + r.Host + "/oauth/device?user_code=FLOW-1234",
 				ExpiresIn:               60,
 				Interval:                1,
 			})
@@ -214,7 +214,7 @@ func TestAuthLoginDeviceFlow(t *testing.T) {
 		t.Fatalf("expected exit code 0, got %d. stderr: %s", code, errOut.String())
 	}
 
-	if openedURL != "https://example.com/oauth/device?user_code=FLOW-1234" {
+	if openedURL != server.URL+"/oauth/device?user_code=FLOW-1234" {
 		t.Fatalf("unexpected browser url: %s", openedURL)
 	}
 	if !strings.Contains(out.String(), "FLOW-1234") {

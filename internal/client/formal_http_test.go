@@ -24,7 +24,7 @@ func (b *formalHTTPBody) Close() error { b.closed = true; return nil }
 func TestFormalHTTPResponseClosed(t *testing.T) {
 	for _, status := range []int{200, 400} {
 		body := &formalHTTPBody{Reader: strings.NewReader(`{"message":"bad"}`)}
-		c := New("http://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(*http.Request) (*http.Response, error) {
+		c := New("https://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(*http.Request) (*http.Response, error) {
 			return &http.Response{StatusCode: status, Body: body, Header: make(http.Header)}, nil
 		})})
 		_, err := c.request(context.Background(), "GET", "/x", nil)
@@ -45,7 +45,7 @@ func (r *formalHTTPPartial) Read(p []byte) (int, error) {
 }
 
 func TestFormalHTTPPartialChapterRead(t *testing.T) {
-	c := New("http://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
+	c := New("https://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
 		var body io.Reader = strings.NewReader(`{"id":7}`)
 		if strings.HasSuffix(r.URL.Path, "/scenes") {
 			body = &formalHTTPPartial{}
@@ -60,7 +60,7 @@ func TestFormalHTTPPartialChapterRead(t *testing.T) {
 
 func TestFormalHTTPSeriesBestEffort(t *testing.T) {
 	var paths []string
-	c := New("http://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
+	c := New("https://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
 		paths = append(paths, r.URL.Path)
 		if r.URL.Path == "/api/series/7" {
 			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"id":7}`)), Header: make(http.Header)}, nil
@@ -75,7 +75,7 @@ func TestFormalHTTPSeriesBestEffort(t *testing.T) {
 
 func TestFormalHTTPListSeriesIndexOrder(t *testing.T) {
 	var paths []string
-	c := New("http://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
+	c := New("https://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
 		paths = append(paths, r.URL.Path)
 		body := `[{"id":7,"story_ids":[2,3,1]},{"id":8,"story_ids":[1]}]`
 		if r.URL.Path == "/api/stories" {
@@ -100,7 +100,7 @@ func TestFormalHTTPStreamOwnership(t *testing.T) {
 			return &http.Response{StatusCode: status, Body: body, Header: make(http.Header)}, nil
 		})
 		httpClient := &http.Client{Transport: transport, Timeout: time.Second}
-		c := New("http://example.invalid", "", httpClient)
+		c := New("https://example.invalid", "", httpClient)
 		resp, err := c.openSSEStream(ctx, "/stream", nil)
 		if status == 400 {
 			if err == nil || !body.closed {
@@ -121,7 +121,7 @@ func TestFormalHTTPStreamOwnership(t *testing.T) {
 
 func TestFormalHTTPStreamingCallerCloses(t *testing.T) {
 	body := &formalHTTPBody{Reader: strings.NewReader("event: done\ndata: {\"prose\":\"ok\"}\n\n")}
-	c := New("http://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(*http.Request) (*http.Response, error) {
+	c := New("https://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: 200, Body: body, Header: make(http.Header)}, nil
 	})})
 	result, err := c.Generation().StreamContinue(context.Background(), "1", ContinueParams{}, nil)
@@ -132,7 +132,7 @@ func TestFormalHTTPStreamingCallerCloses(t *testing.T) {
 
 func TestFormalHTTPSeriesFallbackAndCodexPresent(t *testing.T) {
 	var paths []string
-	c := New("http://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
+	c := New("https://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
 		paths = append(paths, r.URL.Path)
 		body := `{"id":7,"codex_entries":[{"id":9}]}`
 		if r.URL.Path == "/api/stories" {
@@ -148,7 +148,7 @@ func TestFormalHTTPSeriesFallbackAndCodexPresent(t *testing.T) {
 
 func TestFormalHTTPHydrationFailure(t *testing.T) {
 	var paths []string
-	c := New("http://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
+	c := New("https://example.invalid", "", &http.Client{Transport: formalHTTPTransport(func(r *http.Request) (*http.Response, error) {
 		paths = append(paths, r.URL.Path)
 		if r.URL.Path == "/api/stories/7" {
 			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"id":7,"title":"primary"}`)), Header: make(http.Header)}, nil

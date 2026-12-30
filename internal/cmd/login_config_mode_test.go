@@ -20,7 +20,7 @@ func TestLoginReplacesPermissiveConfigWithPrivateFile(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/oauth/device/code":
-			fmt.Fprint(w, `{"device_code":"device-secret","user_code":"ABCD","verification_uri":"https://example.test/activate","expires_in":60,"interval":1}`)
+			fmt.Fprintf(w, `{"device_code":"device-secret","user_code":"ABCD","verification_uri":"http://%s/activate","expires_in":60,"interval":1}`, r.Host)
 		case "/oauth/token":
 			fmt.Fprint(w, `{"access_token":"new-token","token_type":"Bearer","scope":"read write"}`)
 		case "/api/user":
