@@ -1,0 +1,27 @@
+prosie-cli   05b3f6e289fd0653b9cf52f91d3f7d6ae2addba9
+go test ./internal/cmd   |   umask 077
+--- PASS: TestAuthLoginWithToken (0.01s)
+--- PASS: TestTokenStdinRejectsInvalidInput (0.00s)
+--- PASS: TestCrossOriginRedirect (0.00s)
+--- PASS: TestSameOriginRedirect (0.00s)
+--- PASS: TestAuthRejectsUnsafeAPIURL (0.00s)
+--- PASS: TestDeviceLoginRejectsUnsafeURL (0.00s)
+--- PASS: TestSavedLoginSurvivesReopeningAndLogout (0.00s)
+--- PASS: TestExportFileReplacementPolicy (0.02s)
+--- PASS: TestExportToRedirectedStdout (0.01s)
+
+go test ./...
+ok  	github.com/jonbaldie/prosie-cli/internal/auth	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/client	0.766s
+ok  	github.com/jonbaldie/prosie-cli/internal/cmd	4.490s
+ok  	github.com/jonbaldie/prosie-cli/internal/command	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/commands/chat	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/commands/generate	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/config	(cached)
+ok  	github.com/jonbaldie/prosie-cli/internal/filewrite	0.629s
+ok  	github.com/jonbaldie/prosie-cli/internal/version	(cached)
+ok  	github.com/jonbaldie/prosie-cli/scripts	84.747s
+ok  	github.com/jonbaldie/prosie-cli/internal/config	0.669s
+make messgo   PASS
+PASS. Read this TLA+ result with /statechart.
+go build -trimpath   PASS
