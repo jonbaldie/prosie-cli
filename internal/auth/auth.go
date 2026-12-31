@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/jonbaldie/prosie-cli/internal/client"
 	"github.com/jonbaldie/prosie-cli/internal/config"
@@ -110,12 +111,27 @@ func InspectStatus(ctx context.Context, cfgPath string, httpClient *http.Client)
 	}, nil
 }
 
-// Logout removes stored credentials from the configuration file.
-func Logout(cfgPath string) (*LogoutResult, error) {
+// Logout uses only the saved origin and token, even when the environment overrides them.
+func Logout(ctx context.Context, cfgPath string, httpClient *http.Client) (*LogoutResult, error) {
+	cfg, loadErr := config.Load(cfgPath)
+	hasToken := loadErr == nil && cfg.Token != ""
+	revoked := false
+	if hasToken {
+		revokeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		defer cancel()
+		revoked = client.RevokeCurrentToken(revokeCtx, client.New(cfg.ApiURL, cfg.Token, httpClient))
+	}
+
 	if err := config.Clear(cfgPath); err != nil {
+		if revoked {
+			return nil, fmt.Errorf("token revoked but failed to clear stored credentials: %w", err)
+		}
 		return nil, fmt.Errorf("failed to clear stored credentials: %w", err)
 	}
 
+	if loadErr != nil || (hasToken && !revoked) {
+		return &LogoutResult{Status: "local_only", Message: "Cleared local credentials. Could not revoke the saved token. Check your API tokens in Prosie."}, nil
+	}
 	return &LogoutResult{
 		Status:  "logged_out",
 		Message: "Logged out successfully",

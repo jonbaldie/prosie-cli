@@ -24,7 +24,7 @@ func TestExportFileReplacementPolicy(t *testing.T) {
 			t.Run(resource+"/"+policy, func(t *testing.T) {
 				dir := t.TempDir()
 				dest, target := filepath.Join(dir, "export.md"), filepath.Join(dir, "export.md")
-				wantMode := os.FileMode(0644)
+				wantMode := os.FileMode(0600)
 				if policy == "link" || policy == "dangling-link" {
 					target = filepath.Join(dir, "target.md")
 					if err := os.Symlink("target.md", dest); err != nil {
@@ -44,7 +44,24 @@ func TestExportFileReplacementPolicy(t *testing.T) {
 				root := cmd.NewRootCmd()
 				var out, errOut bytes.Buffer
 				root.Out, root.Err, root.ConfigPath = &out, &errOut, filepath.Join(dir, "absent.json")
-				if code := root.Execute([]string{resource, "export", "41", "--output", dest, "--json"}); code != 0 || errOut.Len() != 0 {
+				code := root.Execute([]string{resource, "export", "41", "--output", dest, "--json"})
+				if policy == "link" || policy == "dangling-link" {
+					if code != 1 || out.Len() != 0 || errOut.Len() == 0 {
+						t.Fatalf("code=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
+					}
+					if link, err := os.Readlink(dest); err != nil || link != "target.md" {
+						t.Fatalf("link=%q err=%v", link, err)
+					}
+					data, err := os.ReadFile(target)
+					if policy == "link" && !bytes.Equal(data, bytes.Repeat([]byte("old"), 100)) {
+						t.Fatal("overwrote link target")
+					}
+					if policy == "dangling-link" && !os.IsNotExist(err) {
+						t.Fatal("created link target")
+					}
+					return
+				}
+				if code != 0 || errOut.Len() != 0 {
 					t.Fatalf("code=%d stderr=%q", code, errOut.String())
 				}
 				data, err := os.ReadFile(target)
@@ -61,12 +78,6 @@ func TestExportFileReplacementPolicy(t *testing.T) {
 				if info.Mode().Perm() != wantMode {
 					t.Errorf("mode=%o want=%o", info.Mode().Perm(), wantMode)
 				}
-				if policy == "link" || policy == "dangling-link" {
-					link, err := os.Readlink(dest)
-					if err != nil || link != "target.md" {
-						t.Errorf("link=%q err=%v", link, err)
-					}
-				}
 				var metadata struct {
 					ID     int
 					Output string
@@ -82,11 +93,7 @@ func TestExportFileReplacementPolicy(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				wantCount := 1
-				if policy == "link" || policy == "dangling-link" {
-					wantCount = 2
-				}
-				if len(entries) != wantCount {
+				if len(entries) != 1 {
 					t.Errorf("extra files: %v", entries)
 				}
 			})

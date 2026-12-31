@@ -23,7 +23,7 @@ Usage:
 Available Commands:
   login       Log in through OAuth device flow or personal access token
   status      Inspect authentication status and credentials
-  logout      Clear saved credentials
+  logout      Revoke the saved token and clear local credentials
 
 Flags:
   -h, --help   Show help for command

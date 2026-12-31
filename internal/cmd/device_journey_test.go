@@ -17,10 +17,10 @@ import (
 
 func TestDeviceLoginDisplaysVerificationURLAndSavesIssuedScopes(t *testing.T) {
 	for _, tc := range []struct{ name, fields, url string }{
-		{"complete URI", `"verification_uri_complete":"https://example.test/approve?code=AB",`, "https://example.test/approve?code=AB"},
-		{"complete URL alias", `"verification_url_complete":"https://example.test/approve/AB",`, "https://example.test/approve/AB"},
-		{"base URI", `"verification_uri":"https://example.test/approve",`, "https://example.test/approve?user_code=A+B%2BC"},
-		{"base URL alias", `"verification_url":"https://example.test/approve",`, "https://example.test/approve?user_code=A+B%2BC"},
+		{"complete URI", `"verification_uri_complete":"http://%s/approve?code=AB",`, "/approve?code=AB"},
+		{"complete URL alias", `"verification_url_complete":"http://%s/approve/AB",`, "/approve/AB"},
+		{"base URI", `"verification_uri":"http://%s/approve",`, "/approve?user_code=A+B%2BC"},
+		{"base URL alias", `"verification_url":"http://%s/approve",`, "/approve?user_code=A+B%2BC"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +31,7 @@ func TestDeviceLoginDisplaysVerificationURLAndSavesIssuedScopes(t *testing.T) {
 				switch r.URL.Path {
 				case "/oauth/device/code":
 					checkDeviceRequest(t, r, `{"client_id":"prosie-cli","scope":"read write"}`)
-					fmt.Fprintf(w, `{%s"device_code":"device-secret","user_code":"A B+C","expires_in":60,"interval":1}`, tc.fields)
+					fmt.Fprintf(w, `{%s"device_code":"device-secret","user_code":"A B+C","expires_in":60,"interval":1}`, fmt.Sprintf(tc.fields, r.Host))
 				case "/oauth/token":
 					checkDeviceRequest(t, r, `{"client_id":"prosie-cli","device_code":"device-secret","grant_type":"urn:ietf:params:oauth:grant-type:device_code"}`)
 					fmt.Fprint(w, `{"access_token":"issued-token","token_type":"Bearer","scope":"read  write"}`)
@@ -55,7 +55,7 @@ func TestDeviceLoginDisplaysVerificationURLAndSavesIssuedScopes(t *testing.T) {
 			if code := root.Execute([]string{"auth", "login", "--no-browser", "--scopes", "read write"}); code != 0 || errOut.Len() != 0 {
 				t.Fatalf("code=%d stderr=%q", code, errOut.String())
 			}
-			want := "First, copy your one-time code: A B+C\nOpen this URL in your browser to approve authorization:\n  " + tc.url + "\n\nWaiting for authorization in browser...\n\nSuccessfully authenticated to " + server.URL + "!\nLogged in as Device Writer (device@example.test)\n"
+			want := "First, copy your one-time code: A B+C\nOpen this URL in your browser to approve authorization:\n  " + server.URL + tc.url + "\n\nWaiting for authorization in browser...\n\nSuccessfully authenticated to " + server.URL + "!\nLogged in as Device Writer (device@example.test)\n"
 			if out.String() != want {
 				t.Fatalf("output=%q; want=%q", out.String(), want)
 			}
@@ -84,7 +84,7 @@ func TestDeviceLoginJSONStreamsAuthorizationBeforeAuthenticatedResult(t *testing
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/oauth/device/code":
-			fmt.Fprint(w, `{"device_code":"device-secret","user_code":"ABCD-1234","verification_uri":"https://example.test/activate","expires_in":60,"interval":1}`)
+			fmt.Fprintf(w, `{"device_code":"device-secret","user_code":"ABCD-1234","verification_uri":"http://%s/activate","expires_in":60,"interval":1}`, r.Host)
 		case "/oauth/token":
 			polls++
 			if polls == 1 {
@@ -122,7 +122,7 @@ func TestDeviceLoginJSONStreamsAuthorizationBeforeAuthenticatedResult(t *testing
 	if authorization["user_code"] != "ABCD-1234" {
 		t.Fatalf("authorization event user_code=%v; stdout=%q", authorization["user_code"], out.String())
 	}
-	if authorization["verification_url"] != "https://example.test/activate?user_code=ABCD-1234" {
+	if authorization["verification_url"] != server.URL+"/activate?user_code=ABCD-1234" {
 		t.Fatalf("authorization event verification_url=%v", authorization["verification_url"])
 	}
 	if authorization["expires_in"] != float64(60) {
@@ -191,7 +191,7 @@ func TestDeviceLoginReportsAuthorizationFailures(t *testing.T) {
 					return
 				}
 				if r.URL.Path == "/oauth/device/code" {
-					fmt.Fprint(w, `{"device_code":"device-secret","user_code":"AB","verification_uri":"https://example.test/approve","interval":1,"expires_in":60}`)
+					fmt.Fprintf(w, `{"device_code":"device-secret","user_code":"AB","verification_uri":"http://%s/approve","interval":1,"expires_in":60}`, r.Host)
 					return
 				}
 				t.Errorf("unexpected request %s", r.URL.Path)
@@ -217,7 +217,7 @@ func TestDeviceLoginReportsAuthorizationFailures(t *testing.T) {
 				if err := json.Unmarshal(out.Bytes(), &authorization); err != nil {
 					t.Fatalf("authorization stdout=%q: %v", out.String(), err)
 				}
-				if authorization["user_code"] != "AB" || authorization["verification_url"] != "https://example.test/approve?user_code=AB" || authorization["expires_in"] != float64(60) {
+				if authorization["user_code"] != "AB" || authorization["verification_url"] != server.URL+"/approve?user_code=AB" || authorization["expires_in"] != float64(60) {
 					t.Fatalf("authorization=%#v", authorization)
 				}
 			}
@@ -233,7 +233,7 @@ func TestDeviceLoginSendsNoAuthorizationToOAuthEndpoints(t *testing.T) {
 		}
 		switch r.URL.Path {
 		case "/oauth/device/code":
-			fmt.Fprint(w, `{"device_code":"device-secret","user_code":"AB","verification_uri":"https://example.test/approve","interval":1,"expires_in":60}`)
+			fmt.Fprintf(w, `{"device_code":"device-secret","user_code":"AB","verification_uri":"http://%s/approve","interval":1,"expires_in":60}`, r.Host)
 		case "/oauth/token":
 			fmt.Fprint(w, `{"access_token":"issued-token","token_type":"Bearer","scope":"read"}`)
 		default:

@@ -37,8 +37,8 @@ func TestRequestDeviceCode(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(DeviceCodeResponse{
 			DeviceCode:              "dev-12345",
 			UserCode:                "ABCD-EFGH",
-			VerificationURI:         "https://prosie.app/oauth/device",
-			VerificationURIComplete: "https://prosie.app/oauth/device?user_code=ABCD-EFGH",
+			VerificationURI:         "http://" + r.Host + "/oauth/device",
+			VerificationURIComplete: "http://" + r.Host + "/oauth/device?user_code=ABCD-EFGH",
 			ExpiresIn:               900,
 			Interval:                1,
 		})
@@ -53,7 +53,7 @@ func TestRequestDeviceCode(t *testing.T) {
 	if dcr.DeviceCode != "dev-12345" || dcr.UserCode != "ABCD-EFGH" {
 		t.Fatalf("unexpected device response: %+v", dcr)
 	}
-	if dcr.VerificationURLFull() != "https://prosie.app/oauth/device?user_code=ABCD-EFGH" {
+	if dcr.VerificationURLFull() != server.URL+"/oauth/device?user_code=ABCD-EFGH" {
 		t.Fatalf("unexpected verification url: %s", dcr.VerificationURLFull())
 	}
 }
@@ -237,11 +237,11 @@ func TestLogout(t *testing.T) {
 		t.Fatalf("failed to save config: %v", err)
 	}
 
-	res, err := Logout(cfgPath)
+	res, err := Logout(context.Background(), cfgPath, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if res.Status != "logged_out" {
+	if res.Status != "local_only" {
 		t.Fatalf("unexpected status: %s", res.Status)
 	}
 

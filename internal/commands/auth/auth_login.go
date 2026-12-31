@@ -1,10 +1,12 @@
 package authcmd
 
 import (
+	"bufio"
 	"flag"
 	"fmt"
 	"github.com/jonbaldie/prosie-cli/internal/command"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/jonbaldie/prosie-cli/internal/auth"
@@ -16,6 +18,7 @@ func executeAuthLogin(c *command.Environment, args []string) int {
 	fs := flag.NewFlagSet("login", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 
+	stdinFlag := fs.Bool("token-stdin", false, "Read a personal access token from standard input")
 	tokenFlag := fs.String("token", "", "Authenticate with a personal access token")
 	noBrowserFlag := fs.Bool("no-browser", false, "Do not open the web browser automatically")
 	scopesFlag := fs.String("scopes", "read write generate", "Requested token scopes")
@@ -35,7 +38,20 @@ func executeAuthLogin(c *command.Environment, args []string) int {
 	}
 	apiURL := config.ResolveApiURL(cfg)
 
+	if *stdinFlag {
+		if *tokenFlag != "" {
+			fmt.Fprintln(c.Err, "choose only one token source")
+			return 1
+		}
+		scanner := bufio.NewScanner(c.In)
+		if !scanner.Scan() || strings.TrimSpace(scanner.Text()) == "" {
+			fmt.Fprintln(c.Err, "cannot read a non-empty token from standard input")
+			return 1
+		}
+		return loginWithToken(c, apiURL, strings.TrimSpace(scanner.Text()), *jsonFlag)
+	}
 	if *tokenFlag != "" {
+		fmt.Fprintln(c.Err, "warning: --token exposes credentials in process listings. Use --token-stdin instead.")
 		return loginWithToken(c, apiURL, *tokenFlag, *jsonFlag)
 	}
 	return loginWithDevice(c, cfg, apiURL, *scopesFlag, *noBrowserFlag, *jsonFlag)
@@ -160,7 +176,8 @@ Usage:
 Flags:
   -h, --help            Show help for command
       --json            Format output as JSON
-      --token string    Authenticate with a personal access token
+      --token-stdin     Read a personal access token from standard input
+      --token string    Deprecated. Exposes your token in process listings.
       --no-browser      Do not open the browser automatically
       --scopes string   Requested scopes (default "read write generate")
 `)

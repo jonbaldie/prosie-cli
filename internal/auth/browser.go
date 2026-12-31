@@ -14,7 +14,7 @@ func DefaultBrowserOpener(targetURL string) error {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "darwin":
-		cmd = exec.Command("open", targetURL)
+		cmd = exec.Command("open", "--", targetURL)
 	case "linux":
 		cmd = exec.Command("xdg-open", targetURL)
 	case "windows":

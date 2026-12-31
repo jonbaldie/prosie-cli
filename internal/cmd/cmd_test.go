@@ -111,6 +111,9 @@ func TestAuthLoginWithToken(t *testing.T) {
 		if code != 0 {
 			t.Fatalf("expected exit code 0, got %d. stderr: %s", code, errOut.String())
 		}
+		if !strings.Contains(errOut.String(), "--token-stdin") || strings.Contains(errOut.String(), "valid-pat-token") {
+			t.Fatalf("expected a safe migration warning, got %q", errOut.String())
+		}
 		if !strings.Contains(out.String(), "Logged in as Jane Developer") {
 			t.Fatalf("unexpected stdout: %s", out.String())
 		}
@@ -167,8 +170,8 @@ func TestAuthLoginDeviceFlow(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(auth.DeviceCodeResponse{
 				DeviceCode:              "dev-oauth-code",
 				UserCode:                "FLOW-1234",
-				VerificationURI:         "https://example.com/oauth/device",
-				VerificationURIComplete: "https://example.com/oauth/device?user_code=FLOW-1234",
+				VerificationURI:         "http://" + r.Host + "/oauth/device",
+				VerificationURIComplete: "http://" + r.Host + "/oauth/device?user_code=FLOW-1234",
 				ExpiresIn:               60,
 				Interval:                1,
 			})
@@ -211,7 +214,7 @@ func TestAuthLoginDeviceFlow(t *testing.T) {
 		t.Fatalf("expected exit code 0, got %d. stderr: %s", code, errOut.String())
 	}
 
-	if openedURL != "https://example.com/oauth/device?user_code=FLOW-1234" {
+	if openedURL != server.URL+"/oauth/device?user_code=FLOW-1234" {
 		t.Fatalf("unexpected browser url: %s", openedURL)
 	}
 	if !strings.Contains(out.String(), "FLOW-1234") {
@@ -443,5 +446,24 @@ func TestAuthSubcommandHelp(t *testing.T) {
 				t.Fatalf("missing command usage and flags: %s", out.String())
 			}
 		})
+	}
+}
+
+func TestTokenStdinRejectsInvalidInput(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		extra []string
+	}{
+		{"", nil}, {"   \n", nil}, {"stdin-token", []string{"--token", "arg-token"}},
+	} {
+		root, out, stderr := newTestRootCmd(filepath.Join(t.TempDir(), "config"), &http.Client{Transport: deleteTransport(func(*http.Request) (*http.Response, error) {
+			t.Fatal("unexpected request")
+			return nil, nil
+		})})
+		root.In = strings.NewReader(tc.input)
+		code := root.Execute(append([]string{"auth", "login", "--token-stdin"}, tc.extra...))
+		if code != 1 || out.Len() != 0 || stderr.Len() == 0 || strings.Contains(stderr.String(), "arg-token") || strings.Contains(stderr.String(), "stdin-token") {
+			t.Fatalf("code=%d out=%q err=%q", code, out, stderr)
+		}
 	}
 }

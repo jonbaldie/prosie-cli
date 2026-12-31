@@ -36,6 +36,8 @@ Alternatively, set an environment variable:
 export PROSIE_API_TOKEN="your_personal_access_token"
 ```
 
+Use HTTPS for `PROSIE_API_URL`. For local development, HTTP also works with `localhost` or a loopback IP address. Redirects and the browser approval URL must use the same scheme, host and port as the API.
+
 ## Usage
 
 Commands reject extra positional arguments with exit code 1 before they send an API request. For example, `prosie book delete 1 2 3` does not delete any books. Use one command for each book. `chapter reorder`, `chat send`, and `chat stream` still accept variable argument counts. See [release notes](docs/release-notes.md).
@@ -107,8 +109,16 @@ If another session changes a chapter during generation, the API can reject the s
 
 `chapter create` and `chapter update` accept prose through `--content` or `--file`. Use `--file -` to read standard input. `generate rewrite` accepts `--selection` or `--selection-file`; use `--selection-file -` to read standard input. Do not combine non-empty inline prose with a file path. Text from each source keeps its spaces and line breaks.
 
+New export files use owner-only permissions. Existing regular files keep their permissions. Export rejects symbolic links and special files except `/dev/stdout`.
+
 Book and chapter Markdown exports keep paragraph boundaries from plain text and HTML.
 
+The API accepts DOCX imports up to 12 MiB and limits the expanded document XML to 12 MiB.
+
 DOCX is binary. When you use `--format docx --json` without `--output`, `content` is standard base64 and the object includes `"encoding": "base64"`. Decode `content` to get the exact document bytes. `bytes` is the length of the decoded document. Markdown JSON output has no `encoding` field.
+
+To save a personal access token, pipe one line from your password manager into `prosie auth login --token-stdin`. The deprecated `--token` flag exposes the value in process listings and shell history.
+
+`prosie auth logout` asks the saved server to revoke the saved token, then removes the local credentials. It waits up to five seconds. Without a saved server URL, it does not send the token. It ignores environment overrides for this request and leaves `PROSIE_API_TOKEN` set. If the server cannot confirm revocation, logout still clears the local file and exits 0. It writes a warning to stderr and returns `local_only` in JSON. Check the API tokens page and revoke the token there if necessary.
 
 Use `prosie auth login --help`, `prosie auth status --help`, or `prosie auth logout --help` to see authentication options without starting an authentication action.

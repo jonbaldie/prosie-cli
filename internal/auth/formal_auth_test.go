@@ -56,7 +56,7 @@ func TestFormalAuthLogoutRetainsEnvironmentToken(t *testing.T) {
 	}
 	t.Setenv("PROSIE_API_TOKEN", "env-token")
 	t.Setenv("PROSIE_API_URL", server.URL)
-	if _, err := Logout(path); err != nil {
+	if _, err := Logout(context.Background(), path, nil); err != nil {
 		t.Fatal(err)
 	}
 	status, err := InspectStatus(context.Background(), path, server.Client())
@@ -77,7 +77,7 @@ func TestFormalAuthCancelledBeforePolling(t *testing.T) {
 	})}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	token, err := PollForToken(ctx, client.New("http://example.invalid", "", httpClient), "", "code", time.Millisecond, time.Second)
+	token, err := PollForToken(ctx, client.New("https://example.invalid", "", httpClient), "", "code", time.Millisecond, time.Second)
 	if err != context.Canceled || token != nil || calls != 0 {
 		t.Fatalf("cancelled poll: token=%+v err=%v calls=%d", token, err, calls)
 	}
