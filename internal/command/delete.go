@@ -3,14 +3,13 @@ package command
 import (
 	"context"
 	"fmt"
-	"strconv"
 
 	"github.com/jonbaldie/prosie-cli/internal/client"
 )
 
 type DeleteOptions struct {
 	Resource string
-	ID       any
+	ID       int
 	Yes      bool
 	JSON     bool
 }
@@ -29,15 +28,9 @@ func ExecuteDelete(c *Environment, opts DeleteOptions, deleteFn func(context.Con
 		return 1
 	}
 	if opts.JSON {
-		id := opts.ID
-		if s, ok := id.(string); ok {
-			if n, err := strconv.Atoi(s); err == nil {
-				id = n
-			}
-		}
-		_ = WriteJSON(c, map[string]any{"id": id, "deleted": true})
+		_ = WriteJSON(c, map[string]any{"id": opts.ID, "deleted": true})
 		return 0
 	}
-	fmt.Fprintf(c.Out, "Deleted %s %v.\n", opts.Resource, opts.ID)
+	fmt.Fprintf(c.Out, "Deleted %s %d.\n", opts.Resource, opts.ID)
 	return 0
 }

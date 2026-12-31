@@ -64,11 +64,11 @@ func statusOnlyCases() []statusOnlyCase {
 		{"DeleteBook", http.MethodDelete, "/api/stories/7", func(ctx context.Context, c *Client) error {
 			return c.Books().DeleteBook(ctx, 7)
 		}},
-		{"DeleteChapter", http.MethodDelete, "/api/scenes/a%2Fb", func(ctx context.Context, c *Client) error {
-			return c.Chapters().DeleteChapter(ctx, "a/b")
+		{"DeleteChapter", http.MethodDelete, "/api/scenes/12", func(ctx context.Context, c *Client) error {
+			return c.Chapters().DeleteChapter(ctx, 12)
 		}},
-		{"DeleteConversation", http.MethodDelete, "/api/conversations/c1", func(ctx context.Context, c *Client) error {
-			return c.Conversations().DeleteConversation(ctx, " c1 ")
+		{"DeleteConversation", http.MethodDelete, "/api/conversations/90", func(ctx context.Context, c *Client) error {
+			return c.Conversations().DeleteConversation(ctx, 90)
 		}},
 		{"DeleteCodexEntry", http.MethodDelete, "/api/codex-entries/9", func(ctx context.Context, c *Client) error {
 			return c.Codex().DeleteCodexEntry(ctx, 9)
@@ -80,7 +80,7 @@ func statusOnlyCases() []statusOnlyCase {
 			return c.Series().DetachSeriesBook(ctx, 3, 7)
 		}},
 		{"CancelContinue", http.MethodPost, "/api/scenes/42/continue/cancel", func(ctx context.Context, c *Client) error {
-			return c.Generation().CancelContinue(ctx, "42")
+			return c.Generation().CancelContinue(ctx, 42)
 		}},
 	}
 }
@@ -150,10 +150,10 @@ func downloadCases() []downloadCase {
 			return c.Books().ExportStory(ctx, 7, "docx")
 		}},
 		{"ExportChapter", "/api/scenes/42/export", "format=markdown", func(ctx context.Context, c *Client) ([]byte, error) {
-			return c.Chapters().ExportChapter(ctx, "42", "")
+			return c.Chapters().ExportChapter(ctx, 42, "")
 		}},
-		{"ExportConversation", "/api/conversations/c1/export", "", func(ctx context.Context, c *Client) ([]byte, error) {
-			return c.Conversations().ExportConversation(ctx, "c1")
+		{"ExportConversation", "/api/conversations/90/export", "", func(ctx context.Context, c *Client) ([]byte, error) {
+			return c.Conversations().ExportConversation(ctx, 90)
 		}},
 	}
 }

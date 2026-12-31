@@ -49,7 +49,7 @@ func TestListChapters(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "test-token", server.Client())
-	chapters, err := cli.Chapters().ListChapters(context.Background(), "1")
+	chapters, err := cli.Chapters().ListChapters(context.Background(), 1)
 	if err != nil {
 		t.Fatalf("ListChapters returned error: %v", err)
 	}
@@ -98,7 +98,7 @@ func TestGetChapter(t *testing.T) {
 	cli := New(server.URL, "test-token", server.Client())
 
 	t.Run("success", func(t *testing.T) {
-		ch, err := cli.Chapters().GetChapter(context.Background(), "101")
+		ch, err := cli.Chapters().GetChapter(context.Background(), 101)
 		if err != nil {
 			t.Fatalf("GetChapter returned error: %v", err)
 		}
@@ -111,7 +111,7 @@ func TestGetChapter(t *testing.T) {
 	})
 
 	t.Run("not found", func(t *testing.T) {
-		_, err := cli.Chapters().GetChapter(context.Background(), "999")
+		_, err := cli.Chapters().GetChapter(context.Background(), 999)
 		if err == nil {
 			t.Fatal("expected 404 error, got nil")
 		}
@@ -154,7 +154,7 @@ func TestCreateChapter(t *testing.T) {
 	content := "A strange signal was detected."
 	summary := "Signal received."
 
-	ch, err := cli.Chapters().CreateChapter(context.Background(), "1", CreateChapterParams{
+	ch, err := cli.Chapters().CreateChapter(context.Background(), 1, CreateChapterParams{
 		Name:    &title,
 		Content: &content,
 		Summary: &summary,
@@ -200,7 +200,7 @@ func TestUpdateChapter(t *testing.T) {
 	newTitle := "Revised Title"
 	newContent := "Updated prose content."
 
-	ch, err := cli.Chapters().UpdateChapter(context.Background(), "101", UpdateChapterParams{
+	ch, err := cli.Chapters().UpdateChapter(context.Background(), 101, UpdateChapterParams{
 		Name:    &newTitle,
 		Content: &newContent,
 	})
@@ -244,7 +244,7 @@ func TestReorderChapters(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	chapters, err := cli.Chapters().ReorderChapters(context.Background(), "1", []string{"102", "101"})
+	chapters, err := cli.Chapters().ReorderChapters(context.Background(), 1, []int{102, 101})
 	if err != nil {
 		t.Fatalf("unexpected error reordering chapters: %v", err)
 	}
@@ -280,13 +280,13 @@ func TestDeleteChapter(t *testing.T) {
 	cli := New(server.URL, "token", server.Client())
 
 	t.Run("successful delete", func(t *testing.T) {
-		if err := cli.Chapters().DeleteChapter(context.Background(), "101"); err != nil {
+		if err := cli.Chapters().DeleteChapter(context.Background(), 101); err != nil {
 			t.Fatalf("unexpected error deleting chapter: %v", err)
 		}
 	})
 
 	t.Run("last scene error", func(t *testing.T) {
-		err := cli.Chapters().DeleteChapter(context.Background(), "999")
+		err := cli.Chapters().DeleteChapter(context.Background(), 999)
 		if err == nil {
 			t.Fatal("expected error, got nil")
 		}
@@ -313,7 +313,7 @@ func TestExportChapter(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	data, err := cli.Chapters().ExportChapter(context.Background(), "101", "markdown")
+	data, err := cli.Chapters().ExportChapter(context.Background(), 101, "markdown")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

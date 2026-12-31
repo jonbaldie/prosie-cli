@@ -33,7 +33,7 @@ func streamTestOperations() []streamTestOperation {
 			path:       "/api/scenes/101/continue/stream",
 			completion: proseCompletion,
 			run: func(cli *Client, ctx context.Context, onToken func(string)) (string, error) {
-				result, err := cli.Generation().StreamContinue(ctx, "101", ContinueParams{}, onToken)
+				result, err := cli.Generation().StreamContinue(ctx, 101, ContinueParams{}, onToken)
 				if result == nil {
 					return "", err
 				}
@@ -45,7 +45,7 @@ func streamTestOperations() []streamTestOperation {
 			path:       "/api/scenes/101/rewrite/stream",
 			completion: proseCompletion,
 			run: func(cli *Client, ctx context.Context, onToken func(string)) (string, error) {
-				result, err := cli.Generation().StreamRewrite(ctx, "101", RewriteParams{Selection: "original"}, onToken)
+				result, err := cli.Generation().StreamRewrite(ctx, 101, RewriteParams{Selection: "original"}, onToken)
 				if result == nil {
 					return "", err
 				}
@@ -57,7 +57,7 @@ func streamTestOperations() []streamTestOperation {
 			path:       "/api/conversations/44/messages/stream",
 			completion: chatCompletion,
 			run: func(cli *Client, ctx context.Context, onToken func(string)) (string, error) {
-				result, err := cli.Conversations().StreamChatMessage(ctx, "44", "hello", onToken)
+				result, err := cli.Conversations().StreamChatMessage(ctx, 44, "hello", onToken)
 				if result == nil || result.Message == nil {
 					return "", err
 				}
@@ -265,11 +265,11 @@ func TestIncompleteStreamDoesNotInferPersistence(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "test-token", server.Client())
-	continued, err := cli.Generation().StreamContinue(context.Background(), "101", ContinueParams{Persist: true}, nil)
+	continued, err := cli.Generation().StreamContinue(context.Background(), 101, ContinueParams{Persist: true}, nil)
 	if err == nil || continued != nil {
 		t.Fatalf("continue result=%+v err=%v, want nil result and an error", continued, err)
 	}
-	rewritten, err := cli.Generation().StreamRewrite(context.Background(), "101", RewriteParams{Selection: "original", Persist: true}, nil)
+	rewritten, err := cli.Generation().StreamRewrite(context.Background(), 101, RewriteParams{Selection: "original", Persist: true}, nil)
 	if err == nil || rewritten != nil {
 		t.Fatalf("rewrite result=%+v err=%v, want nil result and an error", rewritten, err)
 	}
@@ -290,7 +290,7 @@ func TestCompletedStreamKeepsServerResult(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "test-token", server.Client())
-	continued, err := cli.Generation().StreamContinue(context.Background(), "101", ContinueParams{Persist: true}, nil)
+	continued, err := cli.Generation().StreamContinue(context.Background(), 101, ContinueParams{Persist: true}, nil)
 	if err != nil {
 		t.Fatalf("empty prose completion returned error: %v", err)
 	}
@@ -298,7 +298,7 @@ func TestCompletedStreamKeepsServerResult(t *testing.T) {
 		t.Fatalf("continue result %+v, want empty prose and server persisted false", continued)
 	}
 
-	rewritten, err := cli.Generation().StreamRewrite(context.Background(), "101", RewriteParams{Selection: "original", Persist: false}, nil)
+	rewritten, err := cli.Generation().StreamRewrite(context.Background(), 101, RewriteParams{Selection: "original", Persist: false}, nil)
 	if err != nil {
 		t.Fatalf("rewrite completion returned error: %v", err)
 	}

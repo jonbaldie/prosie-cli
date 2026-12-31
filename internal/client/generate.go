@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"net/url"
 )
 
 // Usage tracks prompt, completion, and total tokens used by an LLM operation.
@@ -88,10 +87,10 @@ func (p ContinueParams) body() map[string]any {
 }
 
 // Continue requests AI continuation for a chapter without streaming.
-func (c *Generation) Continue(ctx context.Context, chapterID string, params ContinueParams) (*ContinueResult, error) {
+func (c *Generation) Continue(ctx context.Context, chapterID int, params ContinueParams) (*ContinueResult, error) {
 	body := params.body()
 
-	path := fmt.Sprintf("/api/scenes/%s/continue", url.PathEscape(chapterID))
+	path := fmt.Sprintf("/api/scenes/%d/continue", chapterID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, body)
 	if err != nil {
 		return nil, err
@@ -117,10 +116,10 @@ func (c *Generation) Continue(ctx context.Context, chapterID string, params Cont
 }
 
 // StreamContinue requests AI continuation for a chapter and streams tokens in real time.
-func (c *Generation) StreamContinue(ctx context.Context, chapterID string, params ContinueParams, onToken func(string)) (*ContinueResult, error) {
+func (c *Generation) StreamContinue(ctx context.Context, chapterID int, params ContinueParams, onToken func(string)) (*ContinueResult, error) {
 	body := params.body()
 
-	path := fmt.Sprintf("/api/scenes/%s/continue/stream", url.PathEscape(chapterID))
+	path := fmt.Sprintf("/api/scenes/%d/continue/stream", chapterID)
 	resp, err := c.transport.openSSEStream(ctx, path, body)
 	if err != nil {
 		return nil, err
@@ -135,20 +134,20 @@ func (c *Generation) StreamContinue(ctx context.Context, chapterID string, param
 }
 
 // CancelContinue cancels an in-flight continuation generation on the server.
-func (c *Generation) CancelContinue(ctx context.Context, chapterID string) error {
-	path := fmt.Sprintf("/api/scenes/%s/continue/cancel", url.PathEscape(chapterID))
+func (c *Generation) CancelContinue(ctx context.Context, chapterID int) error {
+	path := fmt.Sprintf("/api/scenes/%d/continue/cancel", chapterID)
 	return c.transport.execute(ctx, http.MethodPost, path, nil)
 }
 
 // RejectContinuation reverts the latest AI continuation run on the chapter.
-func (c *Generation) RejectContinuation(ctx context.Context, chapterID string) (*Chapter, error) {
-	path := fmt.Sprintf("/api/scenes/%s/reject-continuation", url.PathEscape(chapterID))
+func (c *Generation) RejectContinuation(ctx context.Context, chapterID int) (*Chapter, error) {
+	path := fmt.Sprintf("/api/scenes/%d/reject-continuation", chapterID)
 	return c.postForChapter(ctx, path, "reject continuation")
 }
 
 // UndoRewrite restores the chapter content from before the latest AI rewrite.
-func (c *Generation) UndoRewrite(ctx context.Context, chapterID string) (*Chapter, error) {
-	path := fmt.Sprintf("/api/scenes/%s/rewrite/undo", url.PathEscape(chapterID))
+func (c *Generation) UndoRewrite(ctx context.Context, chapterID int) (*Chapter, error) {
+	path := fmt.Sprintf("/api/scenes/%d/rewrite/undo", chapterID)
 	return c.postForChapter(ctx, path, "rewrite undo")
 }
 
@@ -174,8 +173,8 @@ func (c *Generation) postForChapter(ctx context.Context, path, action string) (*
 }
 
 // Rewrite rewrites a selection of text using prompt instructions or an action key.
-func (c *Generation) Rewrite(ctx context.Context, chapterID string, params RewriteParams) (*RewriteResult, error) {
-	path := fmt.Sprintf("/api/scenes/%s/rewrite", url.PathEscape(chapterID))
+func (c *Generation) Rewrite(ctx context.Context, chapterID int, params RewriteParams) (*RewriteResult, error) {
+	path := fmt.Sprintf("/api/scenes/%d/rewrite", chapterID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, params)
 	if err != nil {
 		return nil, err
@@ -201,8 +200,8 @@ func (c *Generation) Rewrite(ctx context.Context, chapterID string, params Rewri
 }
 
 // StreamRewrite rewrites a selection of text and streams tokens in real time.
-func (c *Generation) StreamRewrite(ctx context.Context, chapterID string, params RewriteParams, onToken func(string)) (*RewriteResult, error) {
-	path := fmt.Sprintf("/api/scenes/%s/rewrite/stream", url.PathEscape(chapterID))
+func (c *Generation) StreamRewrite(ctx context.Context, chapterID int, params RewriteParams, onToken func(string)) (*RewriteResult, error) {
+	path := fmt.Sprintf("/api/scenes/%d/rewrite/stream", chapterID)
 	resp, err := c.transport.openSSEStream(ctx, path, params)
 	if err != nil {
 		return nil, err
@@ -222,12 +221,12 @@ type SummarizeParams struct {
 }
 
 // Summarize requests chapter summary generation and stores it on the server.
-func (c *Generation) Summarize(ctx context.Context, chapterID string, params SummarizeParams) (*SummaryResult, error) {
+func (c *Generation) Summarize(ctx context.Context, chapterID int, params SummarizeParams) (*SummaryResult, error) {
 	body := map[string]any{
 		"persist": params.Persist,
 	}
 
-	path := fmt.Sprintf("/api/scenes/%s/summarize", url.PathEscape(chapterID))
+	path := fmt.Sprintf("/api/scenes/%d/summarize", chapterID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, body)
 	if err != nil {
 		return nil, err

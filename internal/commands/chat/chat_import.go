@@ -13,15 +13,14 @@ func executeChatImport(c *command.Environment, args []string) int {
 
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	bookID, rest, err := command.ParseResourceArgs(fs, args, "book", command.Args{
 		Min: 2, Max: 2, Usage: "prosie chat import <book-id> <file.json> [flags]", Missing: "book ID and file path are required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChatImportHelp)
 	}
 
-	bookID := posArgs[0]
-	filePath := posArgs[1]
+	filePath := rest[0]
 
 	upload, closeUpload, ok := command.OpenUpload(c, filePath)
 	if !ok {
@@ -47,9 +46,9 @@ func executeChatImport(c *command.Environment, args []string) int {
 	}
 
 	if conv.Title != nil && *conv.Title != "" {
-		fmt.Fprintf(c.Out, "Imported conversation %d (%q) into book %s.\n", conv.ID, conv.DisplayTitle(), bookID)
+		fmt.Fprintf(c.Out, "Imported conversation %d (%q) into book %d.\n", conv.ID, conv.DisplayTitle(), bookID)
 	} else {
-		fmt.Fprintf(c.Out, "Imported conversation %d into book %s.\n", conv.ID, bookID)
+		fmt.Fprintf(c.Out, "Imported conversation %d into book %d.\n", conv.ID, bookID)
 	}
 	return 0
 }

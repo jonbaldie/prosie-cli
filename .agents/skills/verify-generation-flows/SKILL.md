@@ -11,7 +11,7 @@ A continuation cancellation attempt must use a fresh context. A dead context can
 
 ## Scope
 
-Sync commit: `3dd1171b29bd4dccc8c4e995438f658f18b818b1`.
+Sync commit: `fbbe76db00cc7f07345530d5959ff8bffc113be5`.
 
 Covered paths and functions:
 - `internal/commands/generate/generate_continue.go`: `parseContinueArgs`, `useStreaming`, `executeGenerateContinue`, `streamContinue`, `continuationError`.
@@ -22,7 +22,7 @@ Covered paths and functions:
 From the repository root, inspect changes with:
 
 ```sh
-git diff 3dd1171b29bd4dccc8c4e995438f658f18b818b1 -- internal/commands/generate/generate_continue.go internal/commands/generate/generate_rewrite.go internal/commands/generate/generate_summarize.go internal/commands/generate/output.go
+git diff fbbe76db00cc7f07345530d5959ff8bffc113be5 -- internal/commands/generate/generate_continue.go internal/commands/generate/generate_rewrite.go internal/commands/generate/generate_summarize.go internal/commands/generate/output.go
 python3 verification/state-machines/verify.py generation
 ```
 

@@ -18,8 +18,8 @@ func TestDeleteCommandsPreserveBehavior(t *testing.T) {
 		command, id, resource, path, jsonID string
 	}{
 		{"book", "8", "book", "/api/stories/8", "8"},
-		{"chapter", "draft-7", "chapter", "/api/scenes/draft-7", `"draft-7"`},
-		{"chat", "007", "conversation", "/api/conversations/007", "7"},
+		{"chapter", "7", "chapter", "/api/scenes/7", "7"},
+		{"chat", "007", "conversation", "/api/conversations/7", "7"},
 		{"codex", "8", "codex entry", "/api/codex-entries/8", "8"},
 		{"series", "8", "series", "/api/series/8", "8"},
 	} {
@@ -41,7 +41,7 @@ func TestDeleteCommandsPreserveBehavior(t *testing.T) {
 			root, out, errOut := newTestRootCmd(configPath, httpClient)
 			root.In = strings.NewReader("no\n")
 			code := root.Execute([]string{tc.command, "delete", tc.id, "--json"})
-			prompt := fmt.Sprintf("Are you sure you want to delete %s %s? [y/N]: Deletion cancelled.\n", tc.resource, tc.id)
+			prompt := fmt.Sprintf("Are you sure you want to delete %s %s? [y/N]: Deletion cancelled.\n", tc.resource, tc.jsonID)
 			if code != 0 || out.String() != "" || errOut.String() != prompt || requests != 0 {
 				t.Fatalf("cancel: code=%d stdout=%q stderr=%q requests=%d", code, out.String(), errOut.String(), requests)
 			}

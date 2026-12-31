@@ -47,11 +47,7 @@ func TestExportToDeviceStdout(t *testing.T) {
 			if err := child.Run(); err != nil || errOut.Len() != 0 {
 				t.Fatalf("exit=%v stderr=%q", err, errOut.String())
 			}
-			id := "41"
-			if resource == "chat" {
-				id = `"41"`
-			}
-			want := content + fmt.Sprintf("{\n  \"bytes\": %d,\n  \"id\": %s,\n  \"output\": \"/dev/stdout\"\n}\n", len(content), id)
+			want := content + fmt.Sprintf("{\n  \"bytes\": %d,\n  \"id\": 41,\n  \"output\": \"/dev/stdout\"\n}\n", len(content))
 			if out.String() != want {
 				t.Fatalf("stdout=%q want=%q", out.String(), want)
 			}

@@ -9,7 +9,7 @@ Use Python 3, Java 11+, curl and Go on Linux or macOS. Read `verification/state-
 
 Check five bounded protocol models and actual Go code. The rules protect copied JSON mode, argument value consumption, the first output failure, deletion approval, and stdin before source-conflict rejection. A defect can change an unrelated command's format, lose a flag value, hide an output failure, delete without approval, or consume input on a rejected command.
 
-Source sync commit: `3dd1171b29bd4dccc8c4e995438f658f18b818b1`.
+Source sync commit: `fbbe76db00cc7f07345530d5959ff8bffc113be5`.
 
 Coverage:
 

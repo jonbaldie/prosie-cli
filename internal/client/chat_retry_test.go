@@ -5,13 +5,12 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 )
 
 func TestRetryConversation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.EscapedPath() != "/api/conversations/part%2F42/retry" {
+		if r.Method != http.MethodPost || r.URL.EscapedPath() != "/api/conversations/42/retry" {
 			http.NotFound(w, r)
 			return
 		}
@@ -19,15 +18,11 @@ func TestRetryConversation(t *testing.T) {
 	}))
 	defer server.Close()
 	cli := New(server.URL, "token", server.Client())
-	got, err := cli.Conversations().RetryConversation(context.Background(), " part/42 ")
+	got, err := cli.Conversations().RetryConversation(context.Background(), 42)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got.Message == nil || got.Message.Content != "Try again" || got.Model != "test-model" || got.Usage.TotalTokens != 5 {
 		t.Fatalf("unexpected response %+v", got)
-	}
-	_, err = cli.Conversations().RetryConversation(context.Background(), " ")
-	if err == nil || !strings.Contains(err.Error(), "conversation ID is required") {
-		t.Fatalf("unexpected error %v", err)
 	}
 }

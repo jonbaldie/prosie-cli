@@ -15,14 +15,12 @@ func executeChatShow(c *command.Environment, args []string) int {
 
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	conversationID, _, err := command.ParseResourceArgs(fs, args, "conversation", command.Args{
 		Min: 1, Max: 1, Usage: "prosie chat show <conversation-id> [flags]", Missing: "conversation ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChatShowHelp)
 	}
-
-	conversationID := posArgs[0]
 
 	cli, err := command.Client(c)
 	if err != nil {

@@ -3,12 +3,8 @@ package client
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
-	"net/url"
-	"strconv"
-	"strings"
 )
 
 // Conversation represents a chat thread associated with a book manuscript.
@@ -58,13 +54,8 @@ type SendMessageResponse struct {
 }
 
 // ListConversations fetches all chat conversations for a book story.
-func (c *Conversations) ListConversations(ctx context.Context, bookID string) ([]Conversation, error) {
-	bookID = strings.TrimSpace(bookID)
-	if bookID == "" {
-		return nil, errors.New("book ID is required")
-	}
-
-	path := fmt.Sprintf("/api/stories/%s/conversations", url.PathEscape(bookID))
+func (c *Conversations) ListConversations(ctx context.Context, bookID int) ([]Conversation, error) {
+	path := fmt.Sprintf("/api/stories/%d/conversations", bookID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodGet, path, nil)
 	if err != nil {
 		return nil, err
@@ -84,13 +75,8 @@ func (c *Conversations) ListConversations(ctx context.Context, bookID string) ([
 }
 
 // GetConversation fetches a single chat thread by ID, including its message turns.
-func (c *Conversations) GetConversation(ctx context.Context, id string) (*Conversation, error) {
-	id = strings.TrimSpace(id)
-	if id == "" {
-		return nil, errors.New("conversation ID is required")
-	}
-
-	path := fmt.Sprintf("/api/conversations/%s", url.PathEscape(id))
+func (c *Conversations) GetConversation(ctx context.Context, id int) (*Conversation, error) {
+	path := fmt.Sprintf("/api/conversations/%d", id)
 	bodyBytes, err := c.transport.request(ctx, http.MethodGet, path, nil)
 	if err != nil {
 		return nil, err
@@ -105,18 +91,13 @@ func (c *Conversations) GetConversation(ctx context.Context, id string) (*Conver
 }
 
 // CreateConversation creates a new chat conversation thread under a book manuscript.
-func (c *Conversations) CreateConversation(ctx context.Context, bookID string, title string) (*Conversation, error) {
-	bookID = strings.TrimSpace(bookID)
-	if bookID == "" {
-		return nil, errors.New("book ID is required")
-	}
-
+func (c *Conversations) CreateConversation(ctx context.Context, bookID int, title string) (*Conversation, error) {
 	body := make(map[string]any)
 	if title != "" {
 		body["title"] = title
 	}
 
-	path := fmt.Sprintf("/api/stories/%s/conversations", url.PathEscape(bookID))
+	path := fmt.Sprintf("/api/stories/%d/conversations", bookID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, body)
 	if err != nil {
 		return nil, err
@@ -131,35 +112,20 @@ func (c *Conversations) CreateConversation(ctx context.Context, bookID string, t
 }
 
 // DeleteConversation deletes a chat thread and its associated message turns.
-func (c *Conversations) DeleteConversation(ctx context.Context, id string) error {
-	id = strings.TrimSpace(id)
-	if id == "" {
-		return errors.New("conversation ID is required")
-	}
-
-	path := fmt.Sprintf("/api/conversations/%s", url.PathEscape(id))
+func (c *Conversations) DeleteConversation(ctx context.Context, id int) error {
+	path := fmt.Sprintf("/api/conversations/%d", id)
 	return c.transport.execute(ctx, http.MethodDelete, path, nil)
 }
 
 // ExportConversation downloads the raw JSON conversation export.
-func (c *Conversations) ExportConversation(ctx context.Context, id string) ([]byte, error) {
-	id = strings.TrimSpace(id)
-	if id == "" {
-		return nil, errors.New("conversation ID is required")
-	}
-
-	path := fmt.Sprintf("/api/conversations/%s/export", url.PathEscape(id))
+func (c *Conversations) ExportConversation(ctx context.Context, id int) ([]byte, error) {
+	path := fmt.Sprintf("/api/conversations/%d/export", id)
 	return c.transport.request(ctx, http.MethodGet, path, nil)
 }
 
 // ImportConversation uploads a JSON conversation export stream to rebuild a chat thread in a book.
-func (c *Conversations) ImportConversation(ctx context.Context, bookID string, file UploadFile) (*Conversation, error) {
-	bookID = strings.TrimSpace(bookID)
-	if bookID == "" {
-		return nil, errors.New("book ID is required")
-	}
-
-	path := fmt.Sprintf("/api/stories/%s/conversations/import", url.PathEscape(bookID))
+func (c *Conversations) ImportConversation(ctx context.Context, bookID int, file UploadFile) (*Conversation, error) {
+	path := fmt.Sprintf("/api/stories/%d/conversations/import", bookID)
 	req, err := file.withDefaultFilename("conversation.json").postRequest(ctx, c.transport, path, "file", nil)
 	if err != nil {
 		return nil, err
@@ -178,17 +144,12 @@ func (c *Conversations) ImportConversation(ctx context.Context, bookID string, f
 }
 
 // SendChatMessage sends a message turn to a conversation and receives the assistant response.
-func (c *Conversations) SendChatMessage(ctx context.Context, conversationID string, message string) (*SendMessageResponse, error) {
-	conversationID = strings.TrimSpace(conversationID)
-	if conversationID == "" {
-		return nil, errors.New("conversation ID is required")
-	}
-
+func (c *Conversations) SendChatMessage(ctx context.Context, conversationID int, message string) (*SendMessageResponse, error) {
 	body := map[string]string{
 		"content": message,
 	}
 
-	path := fmt.Sprintf("/api/conversations/%s/messages", url.PathEscape(conversationID))
+	path := fmt.Sprintf("/api/conversations/%d/messages", conversationID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, body)
 	if err != nil {
 		return nil, err
@@ -198,12 +159,8 @@ func (c *Conversations) SendChatMessage(ctx context.Context, conversationID stri
 }
 
 // RetryConversation retries the latest eligible conversation turn.
-func (c *Conversations) RetryConversation(ctx context.Context, conversationID string) (*SendMessageResponse, error) {
-	conversationID = strings.TrimSpace(conversationID)
-	if conversationID == "" {
-		return nil, errors.New("conversation ID is required")
-	}
-	path := fmt.Sprintf("/api/conversations/%s/retry", url.PathEscape(conversationID))
+func (c *Conversations) RetryConversation(ctx context.Context, conversationID int) (*SendMessageResponse, error) {
+	path := fmt.Sprintf("/api/conversations/%d/retry", conversationID)
 	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, nil)
 	if err != nil {
 		return nil, err
@@ -226,17 +183,12 @@ func decodeMessageResponse(bodyBytes []byte) (*SendMessageResponse, error) {
 }
 
 // StreamChatMessage sends a message turn and receives tokens streamed over SSE.
-func (c *Conversations) StreamChatMessage(ctx context.Context, conversationID string, message string, onToken func(string)) (*SendMessageResponse, error) {
-	conversationID = strings.TrimSpace(conversationID)
-	if conversationID == "" {
-		return nil, errors.New("conversation ID is required")
-	}
-
+func (c *Conversations) StreamChatMessage(ctx context.Context, conversationID int, message string, onToken func(string)) (*SendMessageResponse, error) {
 	body := map[string]string{
 		"content": message,
 	}
 
-	path := fmt.Sprintf("/api/conversations/%s/messages/stream", url.PathEscape(conversationID))
+	path := fmt.Sprintf("/api/conversations/%d/messages/stream", conversationID)
 	resp, err := c.transport.openSSEStream(ctx, path, body)
 	if err != nil {
 		return nil, err
@@ -251,17 +203,17 @@ func (c *Conversations) StreamChatMessage(ctx context.Context, conversationID st
 }
 
 // TurnTarget selects where a message turn goes: an existing conversation, or a
-// new conversation in a book when ConversationID is empty.
+// new conversation in a book when ConversationID is nil.
 type TurnTarget struct {
-	BookID         string
-	ConversationID string
+	BookID         int
+	ConversationID *int
 	Title          string // title for a new conversation
 }
 
 // TurnResult is the outcome of a message turn. ConversationID is set when the
 // conversation exists, also when SendTurn returns an error.
 type TurnResult struct {
-	ConversationID string
+	ConversationID int
 	Created        bool
 	Response       *SendMessageResponse
 }
@@ -269,13 +221,15 @@ type TurnResult struct {
 // SendTurn creates the conversation when necessary and sends one message turn.
 // A nil onToken sends through the non-streaming endpoint.
 func (c *Conversations) SendTurn(ctx context.Context, target TurnTarget, message string, onToken func(string)) (TurnResult, error) {
-	result := TurnResult{ConversationID: target.ConversationID}
-	if result.ConversationID == "" {
+	var result TurnResult
+	if target.ConversationID != nil {
+		result.ConversationID = *target.ConversationID
+	} else {
 		conv, err := c.CreateConversation(ctx, target.BookID, target.Title)
 		if err != nil {
 			return result, err
 		}
-		result.ConversationID = strconv.Itoa(conv.ID)
+		result.ConversationID = conv.ID
 		result.Created = true
 	}
 

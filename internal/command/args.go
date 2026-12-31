@@ -3,6 +3,7 @@ package command
 import (
 	"flag"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -12,7 +13,7 @@ func FlagError(c *Environment, err error, help func(*Environment)) int {
 		help(c)
 		return 0
 	}
-	if _, ok := err.(argumentCountError); ok {
+	if _, ok := err.(argumentError); ok {
 		fmt.Fprintf(c.Err, "error: %v\n", err)
 		return 1
 	}
@@ -31,22 +32,44 @@ type Args struct {
 	RedactUnexpected bool
 }
 
-type argumentCountError string
+type argumentError string
 
-func (e argumentCountError) Error() string { return string(e) }
+func (e argumentError) Error() string { return string(e) }
 
 // Validate checks the positional count after flags have been parsed.
 func (a Args) Validate(args []string) error {
 	if len(args) < a.Min {
-		return argumentCountError(fmt.Sprintf("%s. Usage: %s", a.Missing, a.Usage))
+		return argumentError(fmt.Sprintf("%s. Usage: %s", a.Missing, a.Usage))
 	}
 	if a.Max >= 0 && len(args) > a.Max {
 		if a.RedactUnexpected {
-			return argumentCountError(fmt.Sprintf("unexpected argument. Usage: %s", a.Usage))
+			return argumentError(fmt.Sprintf("unexpected argument. Usage: %s", a.Usage))
 		}
-		return argumentCountError(fmt.Sprintf("unexpected argument %q. Usage: %s", args[a.Max], a.Usage))
+		return argumentError(fmt.Sprintf("unexpected argument %q. Usage: %s", args[a.Max], a.Usage))
 	}
 	return nil
+}
+
+// ParseResourceID validates an ID before the command reads input or calls the API.
+func ParseResourceID(resource, value string) (int, error) {
+	id, err := strconv.Atoi(strings.TrimSpace(value))
+	if err != nil {
+		return 0, argumentError(fmt.Sprintf("invalid %s ID %q: must be an integer", resource, value))
+	}
+	return id, nil
+}
+
+// ParseResourceArgs reads a required leading ID and the remaining positional arguments.
+func ParseResourceArgs(fs *flag.FlagSet, args []string, resource string, limits Args) (int, []string, error) {
+	if limits.Min < 1 {
+		limits.Min = 1
+	}
+	pos, err := ParseFlagsAndArgs(fs, args, limits)
+	if err != nil {
+		return 0, nil, err
+	}
+	id, err := ParseResourceID(resource, pos[0])
+	return id, pos[1:], err
 }
 
 // ParseFlagsAndArgs reorders arguments so flags precede positional arguments,

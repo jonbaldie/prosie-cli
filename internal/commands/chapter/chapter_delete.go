@@ -17,14 +17,12 @@ func executeChapterDelete(c *command.Environment, args []string) int {
 	fs.BoolVar(yesFlag, "y", false, "Skip confirmation prompt (shorthand)")
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	id, _, err := command.ParseResourceArgs(fs, args, "chapter", command.Args{
 		Min: 1, Max: 1, Usage: "prosie chapter delete <id> [flags]", Missing: "chapter ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChapterDeleteHelp)
 	}
-
-	id := posArgs[0]
 
 	return command.ExecuteDelete(c, command.DeleteOptions{Resource: "chapter", ID: id, Yes: *yesFlag, JSON: *jsonFlag},
 		func(ctx context.Context, cli *client.Client) error {

@@ -14,14 +14,12 @@ func executeChapterList(c *command.Environment, args []string) int {
 
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	bookID, _, err := command.ParseResourceArgs(fs, args, "book", command.Args{
 		Min: 1, Max: 1, Usage: "prosie chapter list <book-id> [flags]", Missing: "book ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChapterListHelp)
 	}
-
-	bookID := posArgs[0]
 
 	cli, err := command.Client(c)
 	if err != nil {

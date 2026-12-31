@@ -18,7 +18,7 @@ func NormalizeExportFormat(format string) (string, error) {
 	return "", fmt.Errorf("error: invalid --format %q: must be markdown or docx", format)
 }
 
-func WriteExportFile(c *Environment, label string, id any, output string, data []byte, jsonOutput bool) int {
+func WriteExportFile(c *Environment, label string, id int, output string, data []byte, jsonOutput bool) int {
 	var err error
 	if output == "/dev/stdout" {
 		_, err = c.Out.Write(data)
@@ -39,7 +39,7 @@ func WriteExportFile(c *Environment, label string, id any, output string, data [
 
 // ExportProse writes exported prose. DOCX is binary, so JSON output carries
 // it as standard base64 with "encoding": "base64"; Markdown stays as text.
-func ExportProse(c *Environment, label string, id any, output, format string, data []byte, jsonOutput bool) int {
+func ExportProse(c *Environment, label string, id int, output, format string, data []byte, jsonOutput bool) int {
 	if output != "" {
 		return WriteExportFile(c, label, id, output, data, jsonOutput)
 	}

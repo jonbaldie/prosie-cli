@@ -14,16 +14,15 @@ import (
 func TestExecuteDelete(t *testing.T) {
 	for _, tc := range []struct {
 		name, input, stdout, stderr string
-		id                          any
+		id                          int
 		yes, json                   bool
 		deleteErr                   error
 		code, calls                 int
 	}{
-		{"cancel", "n\n", "", "Are you sure you want to delete chapter 7? [y/N]: Deletion cancelled.\n", "7", false, true, nil, 0, 0},
-		{"confirmed", "yes\n", "Deleted chapter 7.\n", "Are you sure you want to delete chapter 7? [y/N]: ", "7", false, false, nil, 0, 1},
-		{"failure", "", "", "error deleting chapter: denied\n", "7", true, false, errors.New("denied"), 1, 1},
-		{"numeric JSON", "", "{\n  \"deleted\": true,\n  \"id\": 7\n}\n", "", "007", true, true, nil, 0, 1},
-		{"string JSON", "", "{\n  \"deleted\": true,\n  \"id\": \"abc\"\n}\n", "", "abc", true, true, nil, 0, 1},
+		{"cancel", "n\n", "", "Are you sure you want to delete chapter 7? [y/N]: Deletion cancelled.\n", 7, false, true, nil, 0, 0},
+		{"confirmed", "yes\n", "Deleted chapter 7.\n", "Are you sure you want to delete chapter 7? [y/N]: ", 7, false, false, nil, 0, 1},
+		{"failure", "", "", "error deleting chapter: denied\n", 7, true, false, errors.New("denied"), 1, 1},
+		{"numeric JSON", "", "{\n  \"deleted\": true,\n  \"id\": 7\n}\n", "", 7, true, true, nil, 0, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("PROSIE_API_TOKEN", "token")

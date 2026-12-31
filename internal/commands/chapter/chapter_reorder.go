@@ -14,16 +14,17 @@ func executeChapterReorder(c *command.Environment, args []string) int {
 
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	bookID, rest, err := command.ParseResourceArgs(fs, args, "book", command.Args{
 		Min: 2, Max: -1, Usage: "prosie chapter reorder <book-id> <id1,id2,...> [flags]", Missing: "book ID and chapter order are required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printChapterReorderHelp)
 	}
 
-	bookID := posArgs[0]
-
-	order := chapterOrder(posArgs[1:])
+	order, err := chapterOrder(rest)
+	if err != nil {
+		return command.FlagError(c, err, printChapterReorderHelp)
+	}
 
 	if len(order) == 0 {
 		fmt.Fprintln(c.Err, "error: at least one chapter ID is required for reordering")
@@ -47,7 +48,7 @@ func executeChapterReorder(c *command.Environment, args []string) int {
 		return 0
 	}
 
-	fmt.Fprintf(c.Out, "Reordered %d chapters for book %s.\n", len(chapters), bookID)
+	fmt.Fprintf(c.Out, "Reordered %d chapters for book %d.\n", len(chapters), bookID)
 	return 0
 }
 
@@ -64,16 +65,21 @@ Flags:
 	fmt.Fprint(c.Out, help)
 }
 
-func chapterOrder(args []string) []string {
-	var order []string
+func chapterOrder(args []string) ([]int, error) {
+	var order []int
 	for _, arg := range args {
 		for _, part := range strings.Split(arg, ",") {
 			trimmed := strings.TrimSpace(part)
-			if trimmed != "" {
-				order = append(order, trimmed)
+			if trimmed == "" {
+				continue
 			}
+			id, err := command.ParseResourceID("chapter", trimmed)
+			if err != nil {
+				return nil, err
+			}
+			order = append(order, id)
 		}
 	}
 
-	return order
+	return order, nil
 }

@@ -16,14 +16,12 @@ func executeGenerateSummarize(c *command.Environment, args []string) int {
 	persistFlag := fs.Bool("persist", true, "Save generated summary to chapter")
 	noPersistFlag := fs.Bool("no-persist", false, "Do not save changes to chapter")
 
-	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
+	id, _, err := command.ParseResourceArgs(fs, args, "chapter", command.Args{
 		Min: 1, Max: 1, Usage: "prosie generate summarize <chapter-id> [flags]", Missing: "chapter ID is required",
 	})
 	if err != nil {
 		return command.FlagError(c, err, printGenerateSummarizeHelp)
 	}
-
-	id := posArgs[0]
 
 	cli, err := command.Client(c)
 	if err != nil {
