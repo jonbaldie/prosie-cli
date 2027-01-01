@@ -81,6 +81,19 @@ func New(baseURL, token string, httpClient *http.Client) *Client {
 	}
 }
 
+// forGeneration lets the caller's context bound the entire generation, including
+// reading the response body. Keep the normal timeout for other requests on c.
+func (c *Client) forGeneration() *Client {
+	if c.HTTPClient.Timeout == 0 {
+		return c
+	}
+	httpClient := *c.HTTPClient
+	httpClient.Timeout = 0
+	generation := *c
+	generation.HTTPClient = &httpClient
+	return &generation
+}
+
 // NewRequest creates an HTTP request targeting the given relative API endpoint.
 func (c *Client) NewRequest(ctx context.Context, method, path string, body any) (*http.Request, error) {
 	if body == nil {

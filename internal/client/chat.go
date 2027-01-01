@@ -189,7 +189,7 @@ func (c *Conversations) SendChatMessage(ctx context.Context, conversationID stri
 	}
 
 	path := fmt.Sprintf("/api/conversations/%s/messages", url.PathEscape(conversationID))
-	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, body)
+	bodyBytes, err := c.transport.forGeneration().request(ctx, http.MethodPost, path, body)
 	if err != nil {
 		return nil, err
 	}
@@ -204,7 +204,7 @@ func (c *Conversations) RetryConversation(ctx context.Context, conversationID st
 		return nil, errors.New("conversation ID is required")
 	}
 	path := fmt.Sprintf("/api/conversations/%s/retry", url.PathEscape(conversationID))
-	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, nil)
+	bodyBytes, err := c.transport.forGeneration().request(ctx, http.MethodPost, path, nil)
 	if err != nil {
 		return nil, err
 	}

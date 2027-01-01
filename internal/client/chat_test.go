@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -465,7 +466,7 @@ func TestStreamChatMessage_ContextCancellation(t *testing.T) {
 	}
 }
 
-func TestSendChatMessageHonorsClientTimeout(t *testing.T) {
+func TestChatRequestDeadlines(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		flusher, ok := w.(http.Flusher)
@@ -479,11 +480,19 @@ func TestSendChatMessageHonorsClientTimeout(t *testing.T) {
 	defer server.Close()
 
 	httpClient := server.Client()
-	httpClient.Timeout = 20 * time.Millisecond
+	httpClient.Timeout = 50 * time.Millisecond
 	cli := New(server.URL, "token", httpClient)
-	_, err := cli.Conversations().SendChatMessage(context.Background(), "44", "Wait")
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	_, err := cli.Conversations().SendChatMessage(ctx, "44", "Wait")
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("expected caller deadline, got %v", err)
+	}
+
+	// A regular request on the same client still has the configured timeout.
+	_, err = cli.Conversations().GetConversation(context.Background(), "44")
 	if err == nil || !strings.Contains(err.Error(), "Client.Timeout") {
-		t.Fatalf("expected client timeout error, got %v", err)
+		t.Fatalf("expected client timeout, got %v", err)
 	}
 }
 

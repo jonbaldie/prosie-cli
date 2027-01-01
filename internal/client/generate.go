@@ -92,7 +92,7 @@ func (c *Generation) Continue(ctx context.Context, chapterID string, params Cont
 	body := params.body()
 
 	path := fmt.Sprintf("/api/scenes/%s/continue", url.PathEscape(chapterID))
-	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, body)
+	bodyBytes, err := c.transport.forGeneration().request(ctx, http.MethodPost, path, body)
 	if err != nil {
 		return nil, err
 	}
@@ -176,7 +176,7 @@ func (c *Generation) postForChapter(ctx context.Context, path, action string) (*
 // Rewrite rewrites a selection of text using prompt instructions or an action key.
 func (c *Generation) Rewrite(ctx context.Context, chapterID string, params RewriteParams) (*RewriteResult, error) {
 	path := fmt.Sprintf("/api/scenes/%s/rewrite", url.PathEscape(chapterID))
-	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, params)
+	bodyBytes, err := c.transport.forGeneration().request(ctx, http.MethodPost, path, params)
 	if err != nil {
 		return nil, err
 	}
@@ -228,7 +228,7 @@ func (c *Generation) Summarize(ctx context.Context, chapterID string, params Sum
 	}
 
 	path := fmt.Sprintf("/api/scenes/%s/summarize", url.PathEscape(chapterID))
-	bodyBytes, err := c.transport.request(ctx, http.MethodPost, path, body)
+	bodyBytes, err := c.transport.forGeneration().request(ctx, http.MethodPost, path, body)
 	if err != nil {
 		return nil, err
 	}
@@ -265,14 +265,7 @@ func (c *Client) openSSEStream(ctx context.Context, path string, body any) (*htt
 	}
 	req.Header.Set("Accept", "text/event-stream")
 
-	httpClient := c.HTTPClient
-	if httpClient.Timeout > 0 {
-		clone := *httpClient
-		clone.Timeout = 0
-		httpClient = &clone
-	}
-
-	resp, err := httpClient.Do(req)
+	resp, err := c.forGeneration().Do(req)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
