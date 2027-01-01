@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -755,12 +756,18 @@ func TestBookImport(t *testing.T) {
 	}
 
 	var gotFilename, gotContent string
+	var gotFields map[string][]string
 	handler := func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/api/stories/import-docx" || r.Method != http.MethodPost {
 			http.NotFound(w, r)
 			return
 		}
-		_ = r.ParseMultipartForm(10 << 20)
+		if err := r.ParseMultipartForm(10 << 20); err != nil {
+			t.Errorf("parse import: %v", err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		gotFields = r.MultipartForm.Value
 		title := r.FormValue("title")
 		gotFilename, gotContent = "", ""
 		if file, header, err := r.FormFile("document"); err == nil {
@@ -873,8 +880,36 @@ func TestBookImport(t *testing.T) {
 		if err := json.Unmarshal(out.Bytes(), &b); err != nil {
 			t.Fatalf("invalid json: %v, raw: %s", err, out.String())
 		}
+		if len(gotFields) != 1 {
+			t.Errorf("expected only the title field, got %#v", gotFields)
+		}
 		if b["id"] != float64(99) || b["title"] != "Imported Book" {
 			t.Fatalf("unexpected json: %+v", b)
+		}
+	})
+
+	t.Run("writing settings", func(t *testing.T) {
+		cmd, out, errOut := newTestRootCmd(cfgPath, httpClient)
+		code := cmd.Execute([]string{
+			"book", "import", docxPath, "--json",
+			"--subtitle", "At sea", "--series", "3", "--pov", "third", "--tense", "past",
+			"--story-so-far", "A rescue", "--prose-style", "Concise", "--no-filter-using-story-so-far",
+			"--characters", "Ada", "--lore", "Island", "--target-words", "60000",
+		})
+		if code != 0 || errOut.Len() != 0 || !json.Valid(out.Bytes()) {
+			t.Fatalf("code=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
+		}
+		want := map[string][]string{
+			"title": {"my-novel"}, "subtitle": {"At sea"}, "series_id": {"3"},
+			"pov": {"third"}, "tense": {"past"}, "story_so_far": {"A rescue"},
+			"prose_style": {"Concise"}, "filter_using_story_so_far": {"0"},
+			"characters": {"Ada"}, "lore": {"Island"}, "target_word_count": {"60000"},
+		}
+		if !reflect.DeepEqual(gotFields, want) {
+			t.Errorf("form fields: got %#v, want %#v", gotFields, want)
+		}
+		if gotContent != "dummy-docx-content" || gotFilename != "my-novel.docx" {
+			t.Errorf("document part: filename %q, content %q", gotFilename, gotContent)
 		}
 	})
 
