@@ -130,3 +130,46 @@ func TestCommandsCancelActiveRequest(t *testing.T) {
 		})
 	}
 }
+
+func TestGenerationCommandsOutlastClientTimeout(t *testing.T) {
+	const short = 20 * time.Millisecond
+	_, cfg, httpClient := setupTestChatEnv(t, func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(5 * short)
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/api/scenes/1/continue", "/api/scenes/1/rewrite":
+			fmt.Fprint(w, `{"data":{"prose":"Ready."}}`)
+		case "/api/scenes/1/summarize":
+			fmt.Fprint(w, `{"data":{"summary":"Ready."}}`)
+		case "/api/conversations/7/messages", "/api/conversations/7/retry":
+			fmt.Fprint(w, `{"data":{"message":{"role":"assistant","content":"Ready."}}}`)
+		case "/api/stories":
+			fmt.Fprint(w, `{"data":[]}`)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+	httpClient.Timeout = short
+	for _, args := range [][]string{
+		{"generate", "continue", "1", "--json"},
+		{"generate", "continue", "1", "--no-stream"},
+		{"generate", "rewrite", "1", "--selection", "Some text.", "--action", "tighten", "--json"},
+		{"generate", "summarize", "1", "--json"},
+		{"chat", "send", "--conversation", "7", "Hello", "--json"},
+		{"chat", "retry", "7", "--json"},
+	} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			cmd, out, errOut := newTestRootCmd(cfg, httpClient)
+			code := cmd.Execute(args)
+			if code != 0 || errOut.Len() != 0 || !strings.Contains(out.String(), "Ready.") {
+				t.Fatalf("code=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
+			}
+		})
+	}
+
+	cmd, out, errOut := newTestRootCmd(cfg, httpClient)
+	code := cmd.Execute([]string{"book", "list", "--json"})
+	if code != 1 || out.Len() != 0 || !strings.Contains(errOut.String(), "Client.Timeout") {
+		t.Fatalf("expected book list to time out, got code=%d stdout=%q stderr=%q", code, out.String(), errOut.String())
+	}
+}
