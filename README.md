@@ -103,6 +103,12 @@ If another session changes a chapter during generation, the API can reject the s
 
 ## Saved books and exports
 
+Use `book create`, `book update` or `book import` to set writing details and series membership.
+For example, `prosie book update 7 --series 3 --pov third --tense past --prose-style "Short sentences"` changes only those four fields.
+Use `--story-so-far` (or its alias `--premise`) for the story summary.
+Use `--filter-using-story-so-far` to enable filtering or `--no-filter-using-story-so-far` to disable it.
+If you omit both flags, the request leaves that setting unchanged.
+
 `book create --json` includes the saved book defaults and initial chapters. A new book starts with Chapter 1. `book show <id> --json` reports the same saved state.
 
 `chapter reorder <book-id> <id1,id2,...>` puts the selected chapters first. Omitted chapters follow in their existing order. Repeated IDs and IDs from other books are ignored.

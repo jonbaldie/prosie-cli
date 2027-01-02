@@ -3,8 +3,10 @@ package bookcmd
 import (
 	"flag"
 	"fmt"
-	"github.com/jonbaldie/prosie-cli/internal/command"
 	"io"
+
+	"github.com/jonbaldie/prosie-cli/internal/client"
+	"github.com/jonbaldie/prosie-cli/internal/command"
 )
 
 func executeBookImport(c *command.Environment, args []string) int {
@@ -12,6 +14,7 @@ func executeBookImport(c *command.Environment, args []string) int {
 	fs.SetOutput(io.Discard)
 
 	title := fs.String("title", "", "Book title (defaults to filename, or \"Imported Book\" for standard input)")
+	input := newBookInput(fs)
 	jsonFlag := fs.Bool("json", c.JSON, "Output in JSON format")
 
 	posArgs, err := command.ParseFlagsAndArgs(fs, args, command.Args{
@@ -19,6 +22,12 @@ func executeBookImport(c *command.Environment, args []string) int {
 	})
 	if err != nil {
 		return command.FlagError(c, err, printBookImportHelp)
+	}
+
+	params, err := input.createParams(fs, *title)
+	if err != nil {
+		fmt.Fprintln(c.Err, err)
+		return 1
 	}
 
 	filePath := posArgs[0]
@@ -34,7 +43,7 @@ func executeBookImport(c *command.Environment, args []string) int {
 		return 1
 	}
 
-	book, err := cli.Books().ImportDocx(c.Ctx(), upload, *title)
+	book, err := cli.Books().ImportDocx(c.Ctx(), upload, client.ImportDocxParams(params))
 	if err != nil {
 		fmt.Fprintf(c.Err, "error importing book: %v\n", err)
 		return 1
@@ -57,9 +66,7 @@ Usage:
   prosie book import <file.docx | -> [flags]
 
 Flags:
-  -h, --help           Show help for command
-      --json           Format output as JSON
-      --title string   Book title (defaults to filename, or "Imported Book" for standard input)
+` + bookMetadataHelp + `      --title string                  Book title (defaults to filename, or "Imported Book" for standard input)
 `
 	fmt.Fprint(c.Out, help)
 }

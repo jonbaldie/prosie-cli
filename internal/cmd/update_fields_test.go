@@ -23,6 +23,14 @@ func TestBookUpdatePreservesExplicitAndOmittedFields(t *testing.T) {
 		{"replace notes", []string{"--title", "Voyage", "--premise", "A rescue", "--lore", "Island", "--characters", "Ada", "--target-words", "60000"}, `{"title":"Voyage","story_so_far":"A rescue","lore":"Island","characters":"Ada","target_word_count":60000}`},
 		{"clear notes", []string{"--title=", "--premise=", "--lore=", "--characters=", "--target-words=0"}, `{"title":"","story_so_far":"","lore":"","characters":"","target_word_count":0}`},
 		{"keep other notes", []string{"--title", "Voyage"}, `{"title":"Voyage"}`},
+		{
+			"change writing settings",
+			[]string{"--subtitle=", "--series", "5", "--pov", "first", "--tense", "present",
+				"--story-so-far=", "--prose-style", "Direct", "--no-filter-using-story-so-far"},
+			`{"subtitle":"","series_id":5,"pov":"first","tense":"present","story_so_far":"","prose_style":"Direct","filter_using_story_so_far":false}`,
+		},
+		{"decimal series ID", []string{"--series", "010"}, `{"series_id":10}`},
+		{"disable filter alone", []string{"--filter-using-story-so-far=false"}, `{"filter_using_story_so_far":false}`},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -133,6 +141,12 @@ func TestBookCreateSendsPremiseAsStorySoFar(t *testing.T) {
 	}{
 		{"premise", []string{"--title", "Voyage", "--premise", "A rescue", "--target-words", "60000"}, `{"title":"Voyage","story_so_far":"A rescue","target_word_count":60000}`},
 		{"title only", []string{"--title", "Voyage"}, `{"title":"Voyage"}`},
+		{
+			"writing settings",
+			[]string{"--title", "Voyage", "--subtitle", "At sea", "--series", "3", "--pov", "third", "--tense", "past",
+				"--story-so-far", "A rescue", "--prose-style", "Concise", "--filter-using-story-so-far"},
+			`{"title":"Voyage","subtitle":"At sea","series_id":3,"pov":"third","tense":"past","story_so_far":"A rescue","prose_style":"Concise","filter_using_story_so_far":true}`,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

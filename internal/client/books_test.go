@@ -182,11 +182,13 @@ func TestCreateBook(t *testing.T) {
 		target := 75000
 
 		book, err := cli.Books().CreateBook(context.Background(), CreateBookParams{
-			Title:           "Starlight",
-			StorySoFar:      &storySoFar,
-			Lore:            &lore,
-			Characters:      &chars,
-			TargetWordCount: &target,
+			Title: "Starlight",
+			BookMetadata: BookMetadata{
+				StorySoFar:      &storySoFar,
+				Lore:            &lore,
+				Characters:      &chars,
+				TargetWordCount: &target,
+			},
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -245,9 +247,11 @@ func TestUpdateBook(t *testing.T) {
 	target := 60000
 
 	book, err := cli.Books().UpdateBook(context.Background(), 1, UpdateBookParams{
-		Title:           &newTitle,
-		StorySoFar:      &newStorySoFar,
-		TargetWordCount: &target,
+		Title: &newTitle,
+		BookMetadata: BookMetadata{
+			StorySoFar:      &newStorySoFar,
+			TargetWordCount: &target,
+		},
 	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -392,6 +396,9 @@ func TestImportDocx(t *testing.T) {
 		}
 
 		title := r.FormValue("title")
+		if got := r.FormValue("filter_using_story_so_far"); got != "1" {
+			t.Errorf("filter_using_story_so_far = %q, want 1", got)
+		}
 		file, header, err := r.FormFile("document")
 		if err != nil {
 			t.Errorf("missing document file in multipart form: %v", err)
@@ -425,7 +432,12 @@ func TestImportDocx(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	book, err := cli.Books().ImportDocx(context.Background(), UploadFile{Filename: "novel.docx", Reader: strings.NewReader("fake-docx-binary-data")}, "Custom Title")
+	enabled := true
+	file := UploadFile{Filename: "novel.docx", Reader: strings.NewReader("fake-docx-binary-data")}
+	book, err := cli.Books().ImportDocx(context.Background(), file, ImportDocxParams{
+		Title:        "Custom Title",
+		BookMetadata: BookMetadata{FilterUsingStorySoFar: &enabled},
+	})
 	if err != nil {
 		t.Fatalf("unexpected error importing docx: %v", err)
 	}
@@ -459,7 +471,7 @@ func TestImportDocx_UnnamedStream(t *testing.T) {
 	defer server.Close()
 
 	cli := New(server.URL, "token", server.Client())
-	book, err := cli.Books().ImportDocx(context.Background(), UploadFile{Reader: strings.NewReader("piped-docx")}, "")
+	book, err := cli.Books().ImportDocx(context.Background(), UploadFile{Reader: strings.NewReader("piped-docx")}, ImportDocxParams{})
 	if err != nil {
 		t.Fatalf("unexpected error importing docx: %v", err)
 	}

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -65,23 +66,32 @@ func (b *Book) normalize() {
 	}
 }
 
+// BookMetadata holds the optional fields shared by book creation, updates and imports.
+// A nil field leaves the server's value or default in place.
+type BookMetadata struct {
+	Subtitle              *string `json:"subtitle,omitempty"`
+	SeriesID              *int    `json:"series_id,omitempty"`
+	POV                   *string `json:"pov,omitempty"`
+	Tense                 *string `json:"tense,omitempty"`
+	StorySoFar            *string `json:"story_so_far,omitempty"`
+	Lore                  *string `json:"lore,omitempty"`
+	Characters            *string `json:"characters,omitempty"`
+	ProseStyle            *string `json:"prose_style,omitempty"`
+	TargetWordCount       *int    `json:"target_word_count,omitempty"`
+	FilterUsingStorySoFar *bool   `json:"filter_using_story_so_far,omitempty"`
+}
+
 // CreateBookParams is the request body for creating a book.
 type CreateBookParams struct {
-	Title           string  `json:"title"`
-	StorySoFar      *string `json:"story_so_far,omitempty"`
-	Lore            *string `json:"lore,omitempty"`
-	Characters      *string `json:"characters,omitempty"`
-	TargetWordCount *int    `json:"target_word_count,omitempty"`
+	Title string `json:"title"`
+	BookMetadata
 }
 
 // UpdateBookParams is the request body for updating a book. Nil fields are
 // omitted, so the server keeps their current values.
 type UpdateBookParams struct {
-	Title           *string `json:"title,omitempty"`
-	StorySoFar      *string `json:"story_so_far,omitempty"`
-	Lore            *string `json:"lore,omitempty"`
-	Characters      *string `json:"characters,omitempty"`
-	TargetWordCount *int    `json:"target_word_count,omitempty"`
+	Title *string `json:"title,omitempty"`
+	BookMetadata
 }
 
 // ListBooks fetches all books owned by the authenticated user.
@@ -194,11 +204,41 @@ func (c *BookCollection) ExportStory(ctx context.Context, id int, format string)
 	return c.transport.request(ctx, http.MethodGet, path, nil)
 }
 
+// ImportDocxParams supplies the same metadata as creation, with an optional title.
+type ImportDocxParams CreateBookParams
+
+func (p ImportDocxParams) formFields(filename string) map[string]string {
+	fields := map[string]string{"title": importedBookTitle(filename, p.Title)}
+	for name, value := range map[string]*string{
+		"subtitle": p.Subtitle, "pov": p.POV, "tense": p.Tense,
+		"story_so_far": p.StorySoFar, "prose_style": p.ProseStyle,
+		"lore": p.Lore, "characters": p.Characters,
+	} {
+		if value != nil {
+			fields[name] = *value
+		}
+	}
+	if p.SeriesID != nil {
+		fields["series_id"] = strconv.Itoa(*p.SeriesID)
+	}
+	if p.TargetWordCount != nil {
+		fields["target_word_count"] = strconv.Itoa(*p.TargetWordCount)
+	}
+	if p.FilterUsingStorySoFar != nil {
+		// Use 0 and 1 for multipart booleans. Omit the field only if it is unset.
+		fields["filter_using_story_so_far"] = "0"
+		if *p.FilterUsingStorySoFar {
+			fields["filter_using_story_so_far"] = "1"
+		}
+	}
+	return fields
+}
+
 // ImportDocx uploads a DOCX stream to create a new book with chapters.
 // An empty title defaults to the upload's filename without its extension.
-func (c *BookCollection) ImportDocx(ctx context.Context, file UploadFile, title string) (*Book, error) {
-	title = importedBookTitle(file.Filename, title)
-	req, err := file.withDefaultFilename("document.docx").postRequest(ctx, c.transport, "/api/stories/import-docx", "document", map[string]string{"title": title})
+func (c *BookCollection) ImportDocx(ctx context.Context, file UploadFile, params ImportDocxParams) (*Book, error) {
+	fields := params.formFields(file.Filename)
+	req, err := file.withDefaultFilename("document.docx").postRequest(ctx, c.transport, "/api/stories/import-docx", "document", fields)
 	if err != nil {
 		return nil, err
 	}
